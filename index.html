@@ -53,6 +53,9 @@ header p { font-size: 13px; opacity: 0.9; }
 
 .date-full-click{position:relative;cursor:pointer;}
 .date-full-click::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+/* ROM 숫자칸: 위아래 화살표(스피너) 제거 — 숫자가 잘리지 않도록 */
+input.exam-num{-moz-appearance:textfield;appearance:textfield;}
+input.exam-num::-webkit-outer-spin-button,input.exam-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
 </style>
 </head>
 <body>
@@ -65,10 +68,28 @@ header p { font-size: 13px; opacity: 0.9; }
     <div id="lockError" style="color:#c0392b;font-size:12px;margin-top:8px;display:none;">비밀번호가 올바르지 않습니다.</div>
   </div>
 </div>
+<div id="modeScreen" style="position:fixed;inset:0;background:#0f4c81;display:none;align-items:center;justify-content:center;z-index:9998;overflow:auto;padding:16px;box-sizing:border-box;">
+  <div style="background:#fff;padding:28px 24px;border-radius:16px;width:100%;max-width:560px;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+    <div style="font-size:17px;font-weight:700;color:#0f4c81;text-align:center;margin-bottom:4px;">차팅 보조 태그 체크리스트</div>
+    <div style="font-size:12.5px;color:#64748b;text-align:center;margin-bottom:18px;">사용할 버전을 선택해주세요 (상단 '버전 전환' 버튼으로 언제든 바꿀 수 있습니다)</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <button id="modeLegacyBtn" type="button" style="flex:1 1 220px;text-align:left;cursor:pointer;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:16px 16px;">
+        <div style="font-size:15px;font-weight:700;color:#0f4c81;margin-bottom:6px;">기존 차팅 프로그램</div>
+        <div style="font-size:12px;color:#475569;line-height:1.6;">지금까지 쓰던 방식 그대로.<br>템플릿에 포함된 고정 ROM·검사 문구, 기존 8주 소견·진단서.</div>
+      </button>
+      <button id="modeNewBtn" type="button" style="flex:1 1 220px;text-align:left;cursor:pointer;background:#eef6ff;border:1.5px solid #0f4c81;border-radius:12px;padding:16px 16px;">
+        <div style="font-size:15px;font-weight:700;color:#0f4c81;margin-bottom:6px;">신규 차팅 프로그램 <span style="font-size:10.5px;background:#e74c3c;color:#fff;border-radius:8px;padding:1px 7px;vertical-align:middle;">개발 중</span></div>
+        <div style="font-size:12px;color:#475569;line-height:1.6;">실제 측정값 입력 방식.<br>이학적 검사 입력 → 이전 차트 붙여넣기로 증감 자동 계산 → 재평가·8주 소견 연동.<br>기능이 단계적으로 추가됩니다.</div>
+      </button>
+    </div>
+  </div>
+</div>
 <div class="app-container" id="appContainer" style="display:none;">
 <header>
+<div id="hdrLeft" style="position:absolute;top:11px;left:14px;width:116px;display:flex;flex-direction:column;gap:4px;"><button id="modeSwitchBtn" type="button" title="기존/신규 버전 전환" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.4);padding:0;height:25px;border-radius:14px;font-size:10.5px;font-weight:600;cursor:pointer;white-space:nowrap;width:100%;box-sizing:border-box;">버전 전환</button><button id="newPatientBtn" type="button" title="모든 탭의 입력값·선택·붙여넣은 차트를 전부 초기화하고 새 환자로 시작" style="display:none;background:#fdecea;color:#c0392b;border:1px solid #e6a8a1;padding:0;height:25px;border-radius:14px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;width:100%;box-sizing:border-box;align-items:center;justify-content:center;gap:5px;transition:background .15s,color .15s;" onmouseover="this.style.background='#c0392b';this.style.color='#fff'" onmouseout="this.style.background='#fdecea';this.style.color='#c0392b'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg><span style="pointer-events:none">새 환자 초기화</span></button></div>
 <h1>차팅 보조 태그 체크리스트</h1>
-<p>클릭 한 번으로 차팅 문구를 완성하고 복사하는 도구</p>
+<p id="headerTagline">클릭 한 번으로 차팅 문구를 완성하고 복사하는 도구</p>
+
 <div style="position:absolute;bottom:8px;right:14px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
 <div style="position:relative;">
 <button id="offlineSaveBtn" style="background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.4);padding:4px 0;border-radius:14px;font-size:10.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;width:116px;box-sizing:border-box;white-space:nowrap;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg><span>오프라인 저장</span></button>
@@ -86,15 +107,39 @@ header p { font-size: 13px; opacity: 0.9; }
 
 <script>
 const SITE_PASSWORD = "2575";
+/* 버전 모드: 'legacy'(기존 방식) / 'new'(신규 방식 - 이학적 검사 입력·붙여넣기 연동). 세션 동안 유지 */
+let APP_MODE = null;
+try{ APP_MODE = sessionStorage.getItem('chartToolMode'); }catch(e){}
+if(APP_MODE !== 'new' && APP_MODE !== 'legacy') APP_MODE = null;
+const isNewMode = () => APP_MODE === 'new';
+function updateModeBtn(){
+  const b = document.getElementById('modeSwitchBtn');
+  if(b) b.textContent = '버전 전환 · ' + (APP_MODE === 'new' ? '신규' : '기존');
+  const nb = document.getElementById('newPatientBtn'), tg = document.getElementById('headerTagline');
+  if(nb) nb.style.display = (APP_MODE === 'new') ? 'flex' : 'none';
+}
+function enterMode(mode){
+  APP_MODE = mode;
+  try{ sessionStorage.setItem('chartToolMode', mode); }catch(e){}
+  document.getElementById('modeScreen').style.display = 'none';
+  document.getElementById('appContainer').style.display = '';
+  updateModeBtn();
+  const act = document.querySelector('#tabBar .tab-btn.active');
+  if(act && typeof switchTab === 'function') switchTab(act.id.replace('tabbtn-',''));
+  if(typeof checkForUpdateBadge === 'function') checkForUpdateBadge();
+  if(typeof updateHeaderDate === 'function') updateHeaderDate();
+}
+function showModeScreen(){
+  document.getElementById('appContainer').style.display = 'none';
+  document.getElementById('modeScreen').style.display = 'flex';
+}
 function tryUnlock(){
   const input = document.getElementById('lockPassword');
   const err = document.getElementById('lockError');
   if(input.value === SITE_PASSWORD){
     sessionStorage.setItem('chartToolUnlocked', 'yes');
     document.getElementById('lockScreen').style.display = 'none';
-    document.getElementById('appContainer').style.display = '';
-    if(typeof checkForUpdateBadge === 'function') checkForUpdateBadge();
-    if(typeof updateHeaderDate === 'function') updateHeaderDate();
+    if(APP_MODE) enterMode(APP_MODE); else showModeScreen();
   } else {
     err.style.display = 'block';
     input.value = '';
@@ -103,13 +148,30 @@ function tryUnlock(){
 }
 if(sessionStorage.getItem('chartToolUnlocked') === 'yes'){
   document.getElementById('lockScreen').style.display = 'none';
-  document.getElementById('appContainer').style.display = '';
-  // 아래쪽에서 선언되는 상수(LOCAL_SNAPSHOT_DATE 등)가 초기화된 뒤 실행되도록 load 이후로 미룸
-  window.addEventListener('load', ()=>{
-    if(typeof checkForUpdateBadge === 'function') checkForUpdateBadge();
-    if(typeof updateHeaderDate === 'function') updateHeaderDate();
-  });
+  if(APP_MODE){
+    document.getElementById('appContainer').style.display = '';
+    updateModeBtn();
+    // 아래쪽에서 선언되는 상수(LOCAL_SNAPSHOT_DATE 등)가 초기화된 뒤 실행되도록 load 이후로 미룸
+    window.addEventListener('load', ()=>{
+      if(typeof checkForUpdateBadge === 'function') checkForUpdateBadge();
+      if(typeof updateHeaderDate === 'function') updateHeaderDate();
+    });
+  } else {
+    document.getElementById('modeScreen').style.display = 'flex';
+  }
 }
+document.getElementById('modeLegacyBtn').onclick = ()=>enterMode('legacy');
+document.getElementById('modeNewBtn').onclick = ()=>enterMode('new');
+document.getElementById('modeSwitchBtn').onclick = showModeScreen;
+// 새 환자: 환자별 입력값·붙여넣은 차트를 모든 탭에서 한 번에 초기화(저장되는 값은 없음)
+document.getElementById('newPatientBtn').onclick = ()=>{
+  if(!confirm('모든 탭의 입력값·선택·붙여넣은 차트를 전부 초기화하고 새 환자로 시작할까요?')) return;
+  Object.keys(state).forEach(k=>{ delete state[k]; });
+  Object.assign(state, JSON.parse(STATE_INITIAL));
+  document.querySelectorAll('[id$="Overlay"]').forEach(o=>o.remove());
+  const act = document.querySelector('#tabBar .tab-btn.active');
+  if(act && typeof switchTab === 'function') switchTab(act.id.replace('tabbtn-',''));
+};
 document.getElementById('lockSubmitBtn').onclick = tryUnlock;
 document.getElementById('lockPassword').addEventListener('keydown', function(e){ if(e.key === 'Enter') tryUnlock(); });
 
@@ -156,25 +218,29 @@ const JABO_SIMPLE_BLOCK = `#1.필요시 단순추나
 - 경추 / 가동제한 / MB / 앙와위 경추 JS신연기법
 - 요추 / 신연제한 / TD / 복와위 요천관절 신연기법
 - 요추 / 단축 / ST / 요방형근, 기립근 굴곡-신연기법
-- VAS 20% 호전. // ROM 굴곡 30% 호전. 신전 변화 없음 측굴 30% 호전. 회전 10% 호전.`;
+- 치료 직후 일시적 호전 : VAS 20% 호전. // ROM 굴곡 30% 호전. 신전 변화 없음 측굴 30% 호전. 회전 10% 호전.`;
 
-const JABO_COMPLEX_BLOCK = `***영상검사상, 퇴행성추간판탈출/척추협착 소견 있음. 자동차 사고 이전, 관련 증상이 없는 상태로 일상생활에 문제가 없었으나 사고 직후 추간판탈출증/척추협착과 연관된 상기 주소증상이 발생하여, 복잡추나를 시행함.
-: 복잡 추나 해당하는 임상소견
--경추부 : Spurling +/+ / ROM 굴곡 30 신전 10 측굴 45/45 회전 60/60
--요추부 : SLR 60/60 Bragard+/+ / ROM 굴곡 45 통증 신전 10 측굴 20/20 회전 45/45
-#1.필요시 복잡추나
+const JABO_COMPLEX_HEAD = `***영상검사상, 퇴행성추간판탈출/척추협착 소견 있음. 자동차 사고 이전, 관련 증상이 없는 상태로 일상생활에 문제가 없었으나 사고 직후 추간판탈출증/척추협착과 연관된 상기 주소증상이 발생하여, 복잡추나를 시행함.
+: 복잡 추나 해당하는 임상소견`;
+const JABO_COMPLEX_TAIL = `#1.필요시 복잡추나
 사각근 견갑거근 상부승모근 견갑하근 단축 - 근막이완 / 장요근 요방형근 중둔근 단축 - 근막이완
-우측 장골 후방회전 - 복와위 장골 교정기법/경추 요추 신연 제한 - 복와위 경추 신연기법. 복와위 요천관절 신연기법/요추 관절 비중립성 기능부전(L 5 ERSL ) - 측와위 요추 교정기법/경추 관절 비중립성 기능부전 (C ERSL )- 앙와위 경추 교정기법/치료후 경요추변위 15% 호전되어서 추가적인 자극을 시행하지 않음, VAS 20% 호전. // ROM 굴곡 15% 호전. 신전 변화 없음 측굴 15% 호전. 회전 10% 호전.
+우측 장골 후방회전 - 복와위 장골 교정기법/경추 요추 신연 제한 - 복와위 경추 신연기법. 복와위 요천관절 신연기법/요추 관절 비중립성 기능부전(L 5 ERSL ) - 측와위 요추 교정기법/경추 관절 비중립성 기능부전 (C ERSL )- 앙와위 경추 교정기법/치료 직후 일시적으로 경요추변위 15% 호전되어서 추가적인 자극을 시행하지 않음, VAS 20% 호전. // ROM 굴곡 15% 호전. 신전 변화 없음 측굴 15% 호전. 회전 10% 호전.(상기 수치는 치료 직후 일시적 호전 정도임)
 기능부전은 재현될 수 있으므로 추후 반복적인 치료를 요함
 ***경추/요추 추간판탈출/협착증 있어 교통사고 통증회복 느릴거라 예상됨.`;
+/* 신규 방식: 최초 복잡추나 이후(재진)에는 이학적 소견을 빼고 영상 근거 문장 + 치료·호전양상만 남김 */
+const JABO_COMPLEX_FOLLOW = JABO_COMPLEX_HEAD.split('\n')[0] + '\n' + JABO_COMPLEX_TAIL;
+const jaboComplexBlock = (lines) => JABO_COMPLEX_HEAD + '\n' + (lines || '(좌측에서 경추/요추 이학적 검사를 입력하거나 차트를 붙여넣어주세요)') + '\n' + JABO_COMPLEX_TAIL;
 
 const JABO_ADMISSION_LINE = "통증 심하고 관절가동범위 줄어들며, 경추통과 요통으로 일상생활이 어려운편으로 자동차 사고 손상에 대한 입원 경과관찰 필요하다 생각되어 입원 치료 하기로 함.";
 
-const JABO_TEMPLATE = (therapyBlock, admissionType, herbLine, herbName) => `<C-Spine check>
+/* 기존 방식(legacy) 전용 고정 문구 - 신규 방식에서는 사용하지 않음 */
+const JABO_LEGACY_EXAM = `<C-Spine check>
 ROM : Flexion 30 Extension 10 Lat. bending 45/45 Rotation 60/60             NRS 6
 <L-spine test>
-ROM : Flexion 30 Extension 10 Lat. bending 20/20 Rotation 45/45             NRS 6
-${admissionType === 'inpatient' ? JABO_ADMISSION_LINE : ''}
+ROM : Flexion 30 Extension 10 Lat. bending 20/20 Rotation 45/45             NRS 6`;
+const JABO_LEGACY_COMPLEX_LINES = `-경추부 : Spurling +/+ / ROM 굴곡 30 신전 10 측굴 45/45 회전 60/60
+-요추부 : SLR 60/60 Bragard+/+ / ROM 굴곡 45 통증 신전 10 측굴 20/20 회전 45/45`;
+const JABO_TEMPLATE = (therapyBlock, admissionType, herbLine, herbName, examText) => `${examText === null ? '' : ((examText || '(좌측에서 이학적 검사를 입력해주세요)') + '\n')}${admissionType === 'inpatient' ? JABO_ADMISSION_LINE : ''}
 
 **교통사고시 인대, 심부근육손상 및 어혈기전과 초기 1-2주 악화 가능성 설명 후 안정 교육함.
 
@@ -197,7 +263,7 @@ const COMPLEX_TEXT = `***영상검사상, 퇴행성추간판탈출/척추협착 
 -요추부 : SLR 60/60 Bragard+/+ / ROM 굴곡 45 통증 신전 10 측굴 20/20 회전 45/45
 #1.필요시 복잡추나
 사각근 견갑거근 상부승모근 견갑하근 단축 - 근막이완 / 장요근 요방형근 중둔근 단축 - 근막이완
-우측 장골 후방회전 - 복와위 장골 교정기법/경추 요추 신연 제한 - 복와위 경추 신연기법. 복와위 요천관절 신연기법/요추 관절 비중립성 기능부전(L 5 ERSL ) - 측와위 요추 교정기법/경추 관절 비중립성 기능부전 (C ERSL )- 앙와위 경추 교정기법/치료후 경요추변위 15% 호전되어서 추가적인 자극을 시행하지 않음, VAS 20% 호전. // ROM 굴곡 15% 호전. 신전 변화 없음 측굴 15% 호전. 회전 10% 호전.
+우측 장골 후방회전 - 복와위 장골 교정기법/경추 요추 신연 제한 - 복와위 경추 신연기법. 복와위 요천관절 신연기법/요추 관절 비중립성 기능부전(L 5 ERSL ) - 측와위 요추 교정기법/경추 관절 비중립성 기능부전 (C ERSL )- 앙와위 경추 교정기법/치료 직후 일시적으로 경요추변위 15% 호전되어서 추가적인 자극을 시행하지 않음, VAS 20% 호전. // ROM 굴곡 15% 호전. 신전 변화 없음 측굴 15% 호전. 회전 10% 호전.(상기 수치는 치료 직후 일시적 호전 정도임)
 기능부전은 재현될 수 있으므로 추후 반복적인 치료를 요함
 ***경추/요추 추간판탈출/협착증 있어 교통사고 통증회복 느릴거라 예상됨.`;
 
@@ -205,11 +271,11 @@ const SIMPLE_TEXT = `#1.필요시 단순추나
 - 경추 / 가동제한 / MB / 앙와위 경추 JS신연기법
 - 요추 / 신연제한 / TD / 복와위 요천관절 신연기법
 - 요추 / 단축 / ST / 요방형근, 기립근 굴곡-신연기법
-- VAS 20% 호전. // ROM 굴곡 30% 호전. 신전 변화 없음 측굴 30% 호전. 회전 10% 호전.`;
+- 치료 직후 일시적 호전 : VAS 20% 호전. // ROM 굴곡 30% 호전. 신전 변화 없음 측굴 30% 호전. 회전 10% 호전.`;
 
 const DOIN_TEXT = `#1.필요시 도인운동요법 : 경추, 골반, 룸바롤, 이완.
 도인운동요법은 생활지도, 관리와 재발 감소 재활 등 지속성이 요구되는 상황에 활용되며 염좌에 의한 통증이 만성화되어 정상적인 동작에 제한이 있고, 통증이 호전과 악화를 반복하고 있으므로 생활지도 관리 재활등 지속성이 요구되는 상황으로 판단되어 도인운동요법을 시행함
-VAS 20% 호전. // ROM 굴곡 30% 호전. 신전 변화 없음 측굴 30% 호전. 회전 10% 호전.`;
+치료 직후 일시적 호전 : VAS 20% 호전. // ROM 굴곡 30% 호전. 신전 변화 없음 측굴 30% 호전. 회전 10% 호전.`;
 
 const MYOTENDON_TEXT = `#1.필요시 근건이완수기요법 - 긴장된 근육과 건 부위에 이완을 유도하는 수기요법을 실시함.`;
 
@@ -225,7 +291,7 @@ Patrick -/- Valsalva -
 ROM
 Flexion 45 통증 Extension 10
 Lat. bending 20/30 Rotation 35/55
-Neologic test
+Neurologic test
 Motor : intact
 Sensory : 우둔부통증, 우하지후면저림.`,
   "C-spine": `* 환자 지속적 치료 및 및 안정 휴식에도 불구하고 경추통을 지속적으로 호소하여 X-ray 검사상의 이상 소견과 타박으로 인한 단순근육염좌 이외의 경추부 신경학적 이상 유무 확인을 위한 정밀검사 필요하리라 판단되어, C-spine MRI 시행하기로 함.
@@ -233,7 +299,7 @@ Compression (+-) spurling +/-
 ROM
 Flexion 45 통증 Extension 10
 Lat. bending 20/20 Rotation 45/60
-Neologic test
+Neurologic test
 Motor : intact
 Sensory : 우상지저림, 우견갑내측저림.`,
   "Hip Joint": `* 환자 집중적인치료 및 안정 휴식에도 불구하고 지속적인 허리 및 고관절 통증 호소하며 호전보이지 않아, X-ray 검사상의 이상 소견과 타박으로 인한 단순근육염좌 아닌 연부조직의 이상유무 확인하기 위한 정밀검사 필요하리라 사료되어 Hip joint MRI 검사 시행하기로 결정함.
@@ -252,12 +318,12 @@ Hawkins test +/-`,
   "Wrist": `* 환자 집중적인치료 및 안정 휴식에도 불구하고 지속적인 손목 통증 호소하며 호전보이지 않음. 통증 지속되어, X-ray 검사상의 이상 소견과 타박으로 인한 단순근육염좌 아닌 연부조직의 이상유무 확인하기 위한 정밀검사 필요하리라 사료되어 Wrist MRI 검사 시행하기로 결정함.
 <Wrist P.E>
 Dorsiflexion 60/80
-Plantarflexion 30/40
+Palmar flexion 30/40
 Finkelstein -/-`,
   "Knee": `* 환자 집중적인치료 및 안정 휴식에도 불구하고 지속적인 슬관절 통증 호소하며 호전보이지 않음. 경구진통제 및 주사진통제 처치 후에도 통증 지속되어, X-ray 검사상의 이상 소견과 타박으로 인한 단순근육염좌 아닌 연부조직의 이상유무 확인하기 위한 정밀검사 필요하리라 사료되어 Knee MRI 검사 시행하기로 결정함.
 <Knee P.E>
-Anterior draw sign +-/-
-Posterior draw sign -/-
+Anterior drawer test +-/-
+Posterior drawer test -/-
 Medial collateral ligament test -/-
 Lateral collateral ligament test +-/-
 Apley Compression Test +/-`,
@@ -465,7 +531,7 @@ ROM
 Flexion 30 Extension 10
 Lat. bending 45/45 Rotation 60/60
 Special test
-Compresion - Distraction -
+Compression - Distraction -
 Valsalva - Spurling +-/+-
 Adson's -/- Swallowing -
 Motor/Sensory intact
@@ -513,7 +579,7 @@ ROM
 Flexion 30 Extension 10
 Lat. bending 45/45 Rotation 60/60
 Special test
-Compresion - Distraction -
+Compression - Distraction -
 Valsalva - Spurling +-/+-
 Adson's -/- Swallowing -
 Motor/Sensory intact
@@ -769,6 +835,40 @@ const REFERENCE_NOTES = {
 /* 도구 자체의 기능/코드 변경 이력 (유의사항=임상·청구 정책 메모와는 별개). 최신순.
    과거 항목(2026-09-15 이전)은 GitHub 커밋 날짜 기준으로 소급 정리한 것으로, 세부 커밋 단위까지는 대략적으로 묶은 것임 */
 const RELEASE_NOTES = [
+  { d: "2026-11-28", items: [
+    "[개선] 신규 모드 이학적 검사 입력: ROM 슬라이더 막대와 숫자칸의 위아래 화살표(스피너, 숫자가 잘리던 원인)를 제거하고(−/+ 버튼·직접 입력만), 숫자칸·버튼·이름칸 크기를 줄여 ROM·NRS(0~10)·특수검사(−/±/+) 행이 팝업 기본 폭에서 한 줄에 들어오도록 조정했습니다.",
+    "[개선] 신규 모드 증감 표시를 차이값(+15)에서 시점별 실제 수치 화살표로 변경 — ROM은 'Flexion 45→55→60'(변화 없어도 20→20), 좌우 항목은 Rt/Lt 표기, 특수검사·근력은 모든 시점이 같으면 값 하나만(음성·정상은 생략)·변하면 화살표(숫자는 45→60, 부호가 들어간 값은 같은 값이 이어지면 묶어서 '+ (초진~1차) → -'). 8주 소견은 초진→(MRI)→1차→2차를 한 줄로 잇고, 일부 시점에 값이 없으면 (초진→2차)처럼 표기. MRI 탭 '초진 대비'와 4주 소견에도 동일 적용.",
+    "[개선] 신규 모드 재평가·8주 소견 팝업: '복사하고 닫기' → '8주 소견 복사'(복사해도 팝업·입력값 유지), 바깥 영역을 눌러도 닫히지 않고 ✕로만 닫힘, 닫아도 입력값은 이 화면(브라우저 메모리)에 남고 '전체 초기화'·'새 환자 초기화'로만 비워집니다(새로고침 시에도 사라짐).",
+    "[신규] 신규 모드 8주 소견 팝업: 'MRI 판독문에서 소견 문장 선택' 추가 — 판독문 전체를 붙여넣으면 문장으로 나누어(레벨·소견이 두 줄로 나뉜 양식 자동 결합) 이상 소견 후보만 나열하고, 의사가 체크한 문장만 원문 그대로 '영상검사(C-spine MRI 판독): …'로 출력합니다. 정확히 같은 반복 문장은 하나로 합치고, 비슷하지만 다른 문장은 '유사 문장'으로 표시(기본 해제), 정상·기타 문장은 접어서 필요할 때만 선택. Clinical history·권고(REC)·촬영 기법 줄은 제외, 환자 정보는 저장·출력하지 않음. 경추·요추 등 최대 2칸.",
+    "[신규] 신규 모드 재평가 팝업: '신경학적 증상 · 통증 양상' 접이식 추가(방사통·저림/감각저하/근력저하/없음, 평가 조건 안정·활동, 통증 양상 칩) — 선택한 것만 [재평가 결과]에 문장으로 반영합니다.",
+  ]},
+  { d: "2026-11-26", items: [
+    "[개선] 신규 모드 재평가·8주 소견 팝업 상단에 '전체 초기화' 버튼 추가(팝업이 열려 있으면 헤더의 '새 환자' 버튼이 가려지기 때문).",
+    "[신규] 신규 모드: 헤더 왼쪽 '버전 전환' 아래에 '새 환자 초기화' 버튼 — 모든 탭의 입력값·선택·붙여넣은 차트·열린 팝업을 전부 초기화(확인창 표시, 박스 전체 클릭 가능). 재평가 팝업에 '4주 소견(1차 재평가)' 미리보기를 8주 소견 앞에 항상 표시. ROM 입력은 Tab 키가 숫자 칸끼리 이동하도록 개선.",
+    "[신규] 신규 모드 이학적 검사 특수검사: '전체 음성(−) 채우기' 버튼 추가(비어 있는 항목만 −로 채우고 이미 입력한 값은 유지, SLR 같은 각도 검사는 제외) / '전체 해제' 버튼. 시행한 검사만 쓰도록 안내 문구 표시.",
+    "[개선] 신규 모드 이학적 검사: 선택된 버튼이 잘 보이도록 색을 진하게 바꿨습니다(특수검사 +는 빨강, ±는 주황, −는 청회색 + ✓ 표시 / ROM 입력값·근력 등급·순환 버튼은 진한 남색 바탕에 흰 글자).",
+    "[개선] 신규 모드 이학적 검사: 특수검사 −/±/+를 클릭할 때마다 순환하던 방식에서 세 버튼을 나란히 보여주고 바로 선택하는 방식으로 변경했습니다(선택한 버튼을 다시 누르면 해제).",
+    "[개선] 신규 모드 자보 차팅: 초진 이학적 검사 블록(<C-Spine check> 등)과 '**교통사고시…' 교육문구 사이의 빈 줄 2줄을 제거했습니다.",
+    "[신규] 신규 모드 재평가 팝업: 초진·MRI 의뢰·1차 재평가 붙여넣기 칸에 알맞지 않은 차트(예: 초진 칸에 재평가 차트, MRI 칸에 사유 줄 없는 차트)가 들어오면 붉은 경고를 표시합니다(값은 그대로 사용).",
+    "[개선] 신규 모드 차트 붙여넣기: <L-spine check> 같은 머리글이 없는 옛 MRI 의뢰 차트(요추·경추)도 읽습니다. 사유 줄의 'L-spine/C-spine MRI' 또는 줄 맨 앞의 SLR·Spurling·Compression(+/-)으로 부위를 인식하며, 복잡추나 임상소견 줄(-요추부 : SLR …)과는 구분됩니다.",
+    "[개선] 신규 모드 재평가 팝업: 2차 재평가 차트 패널을 없애고 2차 결과는 8주 소견 [재평가 결과]에만 반영합니다. 사고 관련성 문장을 '상기 재평가 소견은 교통사고 이후 지속되는 증상 및 기능 저하와 관련된 것으로 사료됨.'으로 수정했습니다.",
+    "[신규] 신규 모드: 1차(4주)·2차(8주) 재평가 팝업을 하나로 통합했습니다. 1차 값만 입력하면 1차 재평가 차트만, 1차·2차 값을 모두 입력하면 2차 재평가 차트와 8주 소견이 출력됩니다(값을 건드리지 않은 부위는 출력 제외). '1차 재평가' 별도 버튼은 '재평가·8주 소견' 버튼으로 합쳐졌습니다.",
+    "[신규] 경근무늬검사 시행사유: 고정 문구였던 '초진 NRS 6 → 1차검사 NRS 6'을 초진 NRS·1차 검사 시점 NRS 선택값으로 생성(기본 6, 두 값 선택 시 유지/호전이 더딘 잔존(3 이상 호전 시 \"호전 후 잔존\")/악화 표현 자동)"
+  ] },
+  { d: "2026-11-25", items: [
+    "시작 화면에서 '기존 차팅 프로그램' / '신규 차팅 프로그램(개발 중)' 선택 — 상단 '버전 전환' 버튼으로 언제든 전환. 신규 방식은 이학적 검사 입력·붙여넣기 연동 기능이 단계적으로 추가됩니다",
+    "자보 차팅: \"이학적 검사(초진)\" 입력 신설 — 부위(경추·요추·어깨·팔꿈치·손목·고관절·무릎·발목) 선택 후 ROM(5° 단위 −/+·슬라이더·직접 입력, 입력창에 정상 참고값 표시)·NRS·근력(MMT 0~5)·특수검사를 입력하면 차팅 상단에 바로 반영. 기존의 고정 ROM/NRS 숫자는 삭제(입력한 항목만 출력)",
+    "[신규] 1차 재평가 팝업 신설(초진 차트 붙여넣기 → 실측값 입력 → 초진 대비 증감 차트) / 8주 소견 팝업을 2차 재평가로 개편(초진·MRI 의뢰·1차 차트 붙여넣기, 2차 재평가 차트와 8주 소견 [재평가 결과] 동시 생성, 날짜·퍼센트·통증양상·진찰검사·판단/계획 칩 제거)",
+    "[변경] 자보 차팅의 '차트 구분'(초진/재진)을 삭제했습니다(자보 차팅은 초진용). 수기요법 복잡추나(신규 모드)는 임상소견 줄을 A. 차트 붙여넣기 또는 B. 직접 입력으로 생성하며, 소견 줄은 경추·요추만(자보 복잡추나는 추간판만 해당) 만들고 ROM은 영어로 표기합니다.",
+    "[신규] MRI 검사의뢰·1차/2차 재평가: 앞 차트를 붙여넣으면 ROM·특수검사·근력 입력칸이 앞 차트 값으로 미리 채워짐(NRS 제외, 2차는 가장 최근 차트 기준) — 재측정한 값으로 고치면 되고 고치지 않은 항목은 \"변화 없음\"으로 기록",
+    "[신규] MRI 검사의뢰: 이학적 검사를 선택식으로 입력(기본값 없음), 초진 차트를 붙여넣으면 초진 대비 증감 줄 자동 생성(경과기록지)",
+    "근력(MMT): 4+·4−·3+ 등 +/− 세부 등급 입력 가능(목록 선택)",
+    "근력(MMT): 이상 없을 때 \"이상 없음(WNL)\" 한 번 클릭으로 입력(예외 근육만 개별 입력 가능)",
+    "복잡추나 임상소견(-경추부/-요추부) 줄도 입력한 검사값으로 생성(고정 수치 삭제)",
+    "특수검사 추가: 팔꿈치 Golfer's elbow·Tinel(주관증후군), 손목 TFCC stress test, 발목 Anterior drawer·ATFL·CFL 압통, 고관절 포함",
+    "추나·도인운동 문구: 호전 퍼센트는 유지하되 \"치료 직후 일시적 호전\"임을 명시하는 고정 문구로 변경",
+    "오타 수정: Compression, Neurologic test, Anterior/Posterior drawer test, 손목 Palmar flexion(MRI 의뢰·의보 차팅)"
+  ]},
   { d: "2026-11-17", items: [
     "8주 소견·심사용 진단서 팝업 가로 폭 소폭 확대(8주 소견 860px → 960px, 심사용 진단서 760px → 880px)",
     "8주 소견: 팝업을 X·바깥 클릭으로 닫아도 입력값이 남던 문제 수정 — 어떤 방식으로 닫아도 8주 소견 전체 입력값 초기화(환자마다 새로 시작)",
@@ -882,6 +982,12 @@ const state = {
   jaboHerb: null,
   jaboTherapy: "simple",
   jaboAdmission: "inpatient",
+  jaboExam: { regions: [], d: {} },
+  mriNew: { paste: '', sensory: '', d: {} },
+  jaboVisit: 'first',
+  mtCx: { paste:'', regions:[], d:{} },
+  muscleNrs: { init: 6, first: 6 },
+  jaboComplexPaste: '',
   eightWeek: eightWeekBlankState(),
   eightWeekModalOpen: false,
   jaboManualOpt: null,
@@ -902,6 +1008,7 @@ const state = {
   activeSub: { manualTherapy:"complex", insuranceChart:"general", westernReferral:"jaboManual", muscleTexture:"reason" },
   moire: { examDate: "", in1: "", in2: "" }
 };
+const STATE_INITIAL = JSON.stringify(state);   // '새 환자' 전체 초기화용 기준값
 
 /* =========================================================
    3. 공통 유틸
@@ -967,6 +1074,548 @@ function renderFixedTextBlock(container, tabId, title, text){
    ========================================================= */
 const renderers = {};
 
+/* =========================================================
+   이학적 검사(초진) 정의표 · 입력 · 출력
+   - ROM 정상 참고값은 입력 화면에만 표시(AAOS 기준 제안값, 문헌별 차이 있음)
+   - 기본 숫자 없음: 입력한 항목만 차팅에 반영
+   ========================================================= */
+const EXAM_REGION_ORDER = ['cspine','lspine','shoulder','elbow','wrist','hip','knee','ankle'];
+const EXAM_DEFS = {
+  cspine:{label:'경추', head:'C-Spine check',
+    rom:[{k:'flex',l:'Flexion',ko:'굴곡',n:45},{k:'ext',l:'Extension',ko:'신전',n:45},{k:'lat',l:'Lat. bending',ko:'측굴',n:45,p:1},{k:'rot',l:'Rotation',ko:'회전',n:60,p:1}],
+    tests:[{k:'compression',l:'Compression'},{k:'distraction',l:'Distraction'},{k:'valsalva',l:'Valsalva'},{k:'spurling',l:'Spurling',p:1},{k:'adson',l:"Adson's",p:1},{k:'swallowing',l:'Swallowing'}],
+    mmt:[{k:'c5',l:'삼각근·이두근(C5~6)'},{k:'c6',l:'손목신전(C6)'},{k:'c7',l:'삼두·손목굴곡(C7)'},{k:'c8',l:'손가락굴곡(C8)'}]},
+  lspine:{label:'요추', head:'L-Spine check',
+    rom:[{k:'flex',l:'Flexion',ko:'굴곡',n:60},{k:'ext',l:'Extension',ko:'신전',n:25},{k:'lat',l:'Lat. bending',ko:'측굴',n:25,p:1},{k:'rot',l:'Rotation',ko:'회전',n:45,p:1}],
+    tests:[{k:'slr',l:'SLR',p:1,deg:1,n:70,max:90},{k:'bragard',l:'Bragard',p:1},{k:'patrick',l:'Patrick',p:1},{k:'valsalva',l:'Valsalva'}],
+    mmt:[{k:'l2',l:'고관절굴곡(L2)'},{k:'l3',l:'슬관절신전(L3)'},{k:'l4',l:'족배굴곡(L4)'},{k:'l5',l:'엄지신전(L5)'},{k:'s1',l:'족저굴곡(S1)'}]},
+  shoulder:{label:'어깨', head:'Shoulder P.E',
+    rom:[{k:'flex',l:'Flexion',n:180,p:1},{k:'ext',l:'Extension',n:60,p:1},{k:'abd',l:'Abduction',n:180,p:1},{k:'er',l:'External rotation',n:90,p:1},{k:'ir',l:'Internal rotation',n:70,p:1}],
+    tests:[{k:'neer',l:'Neer test',p:1},{k:'emptycan',l:'Empty can test',p:1},{k:'hawkins',l:'Hawkins test',p:1}],
+    mmt:[{k:'abd',l:'외전'},{k:'er',l:'외회전'},{k:'ir',l:'내회전'}]},
+  elbow:{label:'팔꿈치', head:'Elbow P.E',
+    rom:[{k:'flex',l:'Flexion',n:150,p:1},{k:'ext',l:'Extension',n:0,p:1},{k:'pron',l:'Pronation',n:80,p:1},{k:'sup',l:'Supination',n:80,p:1}],
+    tests:[{k:'cozen',l:'Cozen test',p:1},{k:'collat',l:'Collateral lig. test',p:1},{k:'golfer',l:"Golfer's elbow test",p:1},{k:'tinel',l:'Tinel sign(주관증후군)',p:1}],
+    mmt:[{k:'flex',l:'굴곡'},{k:'ext',l:'신전'}]},
+  wrist:{label:'손목', head:'Wrist P.E',
+    rom:[{k:'pf',l:'Palmar flexion',n:80,p:1},{k:'df',l:'Dorsiflexion',n:70,p:1},{k:'rd',l:'Radial deviation',n:20,p:1},{k:'ud',l:'Ulnar deviation',n:30,p:1}],
+    tests:[{k:'finkel',l:'Finkelstein test',p:1},{k:'tfcc',l:'TFCC stress test(ulnocarpal)',p:1}],
+    mmt:[{k:'flex',l:'굴곡'},{k:'ext',l:'신전'}]},
+  hip:{label:'고관절', head:'Hip Joint P.E',
+    rom:[{k:'flex',l:'Flexion',n:120,p:1},{k:'ext',l:'Extension',n:30,p:1},{k:'abd',l:'Abduction',n:45,p:1},{k:'add',l:'Adduction',n:30,p:1},{k:'er',l:'External rotation',n:45,p:1},{k:'ir',l:'Internal rotation',n:45,p:1}],
+    tests:[{k:'faber',l:'FABER',p:1},{k:'fadir',l:'FADIR',p:1}],
+    mmt:[{k:'flex',l:'굴곡'},{k:'ext',l:'신전'},{k:'abd',l:'외전'}]},
+  knee:{label:'무릎', head:'Knee P.E',
+    rom:[{k:'flex',l:'Flexion',n:135,p:1},{k:'ext',l:'Extension',n:0,p:1}],
+    tests:[{k:'ad',l:'Anterior drawer test',p:1},{k:'pd',l:'Posterior drawer test',p:1},{k:'mcl',l:'Medial collateral ligament test',p:1},{k:'lcl',l:'Lateral collateral ligament test',p:1},{k:'apley',l:'Apley compression test',p:1}],
+    mmt:[{k:'ext',l:'신전'},{k:'flex',l:'굴곡'}]},
+  ankle:{label:'발목', head:'Ankle P.E',
+    rom:[{k:'df',l:'Dorsiflexion',n:20,p:1},{k:'pf',l:'Plantarflexion',n:50,p:1},{k:'inv',l:'Inversion',n:35,p:1},{k:'ev',l:'Eversion',n:15,p:1}],
+    tests:[{k:'ad',l:'Anterior drawer test',p:1},{k:'atfl',l:'ATFL·CFL 압통',p:1}],
+    mmt:[{k:'df',l:'배굴'},{k:'pf',l:'저굴'},{k:'inv',l:'내번'},{k:'ev',l:'외번'}]}
+};
+
+function examData(reg){
+  const ex = state.jaboExam;
+  if(!ex.d[reg]) ex.d[reg] = {rom:{}, nrs:null, tests:{}, mmt:{}, openT:false, openM:false};
+  return ex.d[reg];
+}
+function examPairText(label, store, key, isPair){
+  if(!isPair){ const v = store[key]; return v==null ? null : (label + ' ' + v); }
+  const r = store[key+'.r'], l = store[key+'.l'];
+  if(r!=null && l!=null) return label + ' ' + r + '/' + l;
+  if(r!=null) return label + ' 우 ' + r;
+  if(l!=null) return label + ' 좌 ' + l;
+  return null;
+}
+const examBlankData = () => ({rom:{}, nrs:null, tests:{}, mmt:{}, mmtWnl:false, openT:false, openM:false});
+/* 앞 차트 값을 입력칸에 미리 채움(ROM·특수검사·근력). 사용자가 고친 값은 덮어쓰지 않고, NRS는 채우지 않음 */
+function examPrefill(dd, base){
+  dd._pf = dd._pf || {};
+  const sync = (store, bstore, tag)=>{
+    const keys = new Set(Object.keys(bstore).concat(Object.keys(dd._pf).filter(k=>k.indexOf(tag + ':')===0).map(k=>k.slice(tag.length + 1))));
+    keys.forEach(k=>{
+      const pk = tag + ':' + k, cur = store[k], bv = bstore[k];
+      const untouched = (cur==null) || ((pk in dd._pf) && cur===dd._pf[pk]);
+      if(!untouched) return;
+      if(bv==null){ delete store[k]; delete dd._pf[pk]; } else { store[k] = bv; dd._pf[pk] = bv; }
+    });
+  };
+  sync(dd.rom, base.rom, 'rom'); sync(dd.tests, base.tests, 'tests'); sync(dd.mmt, base.mmt, 'mmt');
+  if(base.mmtWnl && !dd._pfW && !dd.mmtWnl){ dd.mmtWnl = true; dd._pfW = true; }
+  else if(!base.mmtWnl && dd._pfW && dd.mmtWnl){ dd.mmtWnl = false; dd._pfW = false; }
+}
+// 한 부위의 차트 줄(머리글 제외)
+function examRegionLines(reg, dd){
+  const def = EXAM_DEFS[reg], lines = [];
+  const romParts = def.rom.map(r=>examPairText(r.l, dd.rom, r.k, !!r.p)).filter(Boolean);
+  const nrsTxt = dd.nrs!=null ? ('NRS ' + dd.nrs) : '';
+  if(romParts.length) lines.push('ROM : ' + romParts.join(' ') + (nrsTxt ? ('             ' + nrsTxt) : ''));
+  else if(nrsTxt) lines.push(nrsTxt);
+  const tParts = def.tests.map(t=>examPairText(t.l, dd.tests, t.k, !!t.p)).filter(Boolean);
+  if(tParts.length) lines.push('Special test : ' + tParts.join(', '));
+  const mm = examMmtStr(reg, dd);
+  if(mm) lines.push('MMT : ' + mm);
+  return lines;
+}
+function examMmtStr(reg, dd){
+  const mParts = EXAM_DEFS[reg].mmt.map(m=>examPairText(m.l, dd.mmt, m.k, true)).filter(Boolean);
+  if(dd.mmtWnl) return 'WNL' + (mParts.length ? ' (단, ' + mParts.join(', ') + ')' : '');
+  return mParts.join(', ');
+}
+function buildRegionBlock(reg, dd, bases, extraLines, suffix){
+  const lines = examRegionLines(reg, dd);
+  if(!lines.length) return '';
+  (bases || []).forEach(b=>{ const d = examDeltaLine(reg, dd, b.data, b.label); if(d) lines.push(d); });
+  (extraLines || []).forEach(x=>{ if(x) lines.push(x); });
+  return '<' + EXAM_DEFS[reg].head + '>' + (suffix ? ' ' + suffix : '') + '\n' + lines.join('\n');
+}
+function buildExamText(){
+  const ex = state.jaboExam, out = [];
+  EXAM_REGION_ORDER.forEach(reg=>{
+    if(!ex.regions.includes(reg) || !ex.d[reg]) return;
+    const blk = buildRegionBlock(reg, ex.d[reg]);
+    if(blk) out.push(blk);
+  });
+  return out.join('\n');
+}
+/* ---------- 이전 차트 대비 증감 (실제 입력한 값끼리만 비교) ---------- */
+function examValStr(store, key, isPair){
+  if(!isPair){ const v = store[key]; return v==null ? null : String(v); }
+  const r = store[key+'.r'], l = store[key+'.l'];
+  if(r!=null && l!=null) return r + '/' + l;
+  if(r!=null) return '우 ' + r;
+  if(l!=null) return '좌 ' + l;
+  return null;
+}
+/* 시점별 실제 수치를 화살표로 잇는다(차이값 +15 같은 표기는 쓰지 않음)
+   - ROM: 변화가 없어도 20→20 처럼 값 표기
+   - 특수검사·근력: 모든 시점 값이 같으면 값 하나만(정상·음성은 생략), 변하면 + → − 처럼 화살표
+   - 좌우 항목은 Rt/Lt를 항상 표기, 일부 시점에 값이 없으면 (초진→2차)처럼 시점 표기 */
+const EX_SHORT = {'초진':'초진','MRI 의뢰 시':'MRI','1차 재평가':'1차','2차 재평가':'2차'};
+function exShort(l){ return EX_SHORT[l] || l; }
+function exVal(data, kind, it, sf){
+  if(kind==='rom') return data.rom[it.k + sf];
+  if(kind==='tests') return data.tests[it.k + sf];
+  const v = data.mmt[it.k + sf];
+  return v!=null ? v : (data.mmtWnl ? '5' : null);   // WNL = 나열되지 않은 항목은 5
+}
+function exAbn(kind, it, v){
+  if(kind==='tests') return it.deg ? Number(v) < it.n : String(v) !== '-';
+  if(kind==='mmt') return String(v) !== '5';
+  return true;
+}
+function examChainText(reg, pts, kind){
+  const def = EXAM_DEFS[reg];
+  const items = kind==='rom' ? def.rom : (kind==='tests' ? def.tests : def.mmt);
+  const out = [];
+  items.forEach(it=>{
+    const pair = kind==='mmt' ? true : !!it.p;
+    const sides = pair ? [['.r','Rt'],['.l','Lt']] : [['','']];
+    const parts = [];
+    sides.forEach(([sf, sd])=>{
+      const vals = [];
+      pts.forEach(pt=>{ const v = exVal(pt.data, kind, it, sf); if(v!=null) vals.push({l:pt.label, v}); });
+      if(vals.length < 2) return;
+      const same = vals.every(x=>String(x.v)===String(vals[0].v));
+      let txt, ann = !same && vals.length < pts.length;
+      const numeric = vals.every(x=>/^\d+(\.\d+)?$/.test(String(x.v)));
+      if(kind==='rom') txt = vals.map(x=>x.v).join('→');
+      else if(same){ if(!exAbn(kind, it, vals[0].v)) return; txt = String(vals[0].v); }
+      else {
+        if(vals.every(x=>!exAbn(kind, it, x.v))) return;
+        if(numeric) txt = vals.map(x=>x.v).join('→');   // 숫자(SLR 각도 등)는 붙여서: 45→60→70
+        else {
+          // 부호가 들어간 값(+, -, 4+ …)은 같은 값이 이어지면 묶어서: + (초진~1차) → -
+          const runs = [];
+          vals.forEach(x=>{ const r = runs[runs.length-1]; if(r && String(r.v)===String(x.v)) r.ls.push(x.l); else runs.push({v:x.v, ls:[x.l]}); });
+          if(runs.some(r=>r.ls.length>1)){
+            const missing = vals.length < pts.length;   // 일부 시점 값이 없으면 모든 구간에 시점 표기
+            txt = runs.map(r=> r.v + ((missing || r.ls.length>1) ? ' (' + (r.ls.length>1 ? exShort(r.ls[0]) + '~' + exShort(r.ls[r.ls.length-1]) : exShort(r.ls[0])) + ')' : '')).join(' → ');
+            ann = false;
+          } else txt = vals.map(x=>x.v).join(' → ');
+        }
+      }
+      if(ann) txt += '(' + vals.map(x=>exShort(x.l)).join('→') + ')';
+      parts.push(pair ? (sd + ' ' + txt) : txt);
+    });
+    if(parts.length) out.push(it.l + ' ' + parts.join(' / '));
+  });
+  return out.join(', ');
+}
+function examDeltaLine(reg, cur, base, baseLabel){
+  const pts = [{label:baseLabel, data:base},{label:'현재', data:cur}];
+  const parts = [];
+  const rom = examChainText(reg, pts, 'rom'); if(rom) parts.push('ROM ' + rom);
+  if(cur.nrs!=null && base.nrs!=null) parts.push('NRS ' + base.nrs + '→' + cur.nrs);
+  const tst = examChainText(reg, pts, 'tests'); if(tst) parts.push('Special test ' + tst);
+  const mm = examChainText(reg, pts, 'mmt'); if(mm) parts.push('MMT ' + mm);
+  return parts.length ? (baseLabel + ' 대비 : ' + parts.join(' // ')) : '';
+}
+/* ---------- 차트 텍스트 파서(초진/MRI/재평가 차트 붙여넣기 → 부위별 입력 데이터) ---------- */
+const EXAM_HEAD_MAP = [[/c[\s-]*spine|경추/i,'cspine'],[/l[\s-]*spine|요추/i,'lspine'],[/shoulder|견관절|어깨/i,'shoulder'],[/elbow|팔꿈치/i,'elbow'],[/wrist|손목/i,'wrist'],[/hip|고관절/i,'hip'],[/knee|무릎/i,'knee'],[/ankle|발목/i,'ankle']];
+const examEsc = (t)=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function parseExamChart(text){
+  const out = {};
+  let reg = null, romCont = false, pendingReg = null;
+  const norm = (v)=> v==='±' ? '+-' : v;
+  String(text||'').split(/\r?\n/).forEach(raw=>{
+    const line = raw.trim();
+    if(!line){ reg = null; romCont = false; return; }
+    const hm = line.match(/^<([^>]+)>/);
+    if(hm){
+      reg = null; romCont = false; pendingReg = null;
+      for(const [re,k] of EXAM_HEAD_MAP){ if(re.test(hm[1])){ reg = k; break; } }
+      if(reg && !out[reg]) out[reg] = examBlankData();
+      return;
+    }
+    // 머리글(<…>)이 없는 옛 MRI 의뢰 차트(요추·경추): 사유 줄의 'L-spine/C-spine MRI' 또는 줄 맨 앞의 SLR·Spurling·Compression(+/-)으로 부위 인식
+    if(/^\*/.test(line)){
+      const pm = line.match(/\b([LC])[\s-]*spine\s*MRI/i);
+      if(pm){ reg = null; romCont = false; pendingReg = pm[1].toUpperCase()==='L' ? 'lspine' : 'cspine'; }
+      return;
+    }
+    if(!reg){
+      let r = null;
+      if(pendingReg && !/^-/.test(line)) r = pendingReg;
+      else if(/^SLR\b/i.test(line)) r = 'lspine';
+      else if(/^(Spurling\b|Compression\s*\(?\s*[+±-])/i.test(line)) r = 'cspine';
+      pendingReg = null;
+      if(r && !out[r]){ reg = r; out[reg] = examBlankData(); romCont = false; }
+    }
+    if(!reg) return;
+    const def = EXAM_DEFS[reg], dd = out[reg];
+    const isRomCont = romCont && !/^(Special\s*test|MMT|NRS|Neurologic|Motor|Sensory)\b/i.test(line);
+    romCont = /^ROM\b/i.test(line) || isRomCont;
+    if(/^(ROM|NRS)\b/i.test(line) || isRomCont){
+      const nm = line.match(/NRS\s*[:：]?\s*(\d+)/i); if(nm) dd.nrs = Number(nm[1]);
+      if(/^ROM\b/i.test(line) || isRomCont){
+        def.rom.forEach(r=>{
+          const m = line.match(new RegExp('(?<![A-Za-z])' + examEsc(r.l) + '\\s*:?\\s*(?:(우|좌)\\s*)?(-?\\d+)(?:\\s*/\\s*(-?\\d+))?','i'));
+          if(!m) return;
+          if(!r.p){ dd.rom[r.k] = Number(m[2]); return; }
+          if(m[3]!=null){ dd.rom[r.k+'.r'] = Number(m[2]); dd.rom[r.k+'.l'] = Number(m[3]); }
+          else if(m[1]==='좌') dd.rom[r.k+'.l'] = Number(m[2]);
+          else if(m[1]==='우') dd.rom[r.k+'.r'] = Number(m[2]);
+        });
+      }
+    } else if(/^Special\s*test\b/i.test(line) || !/^(MMT|Neurologic|Motor|Sensory|\*|초진 대비|MRI 의뢰 시 대비|1차 재평가 대비)/i.test(line)){
+      def.tests.forEach(t=>{
+        if(t.deg){
+          const m = line.match(new RegExp('(?<![A-Za-z])' + examEsc(t.l) + '\\s*:?\\s*(?:(우|좌)\\s*)?(\\d+)(?:\\s*/\\s*(\\d+))?','i'));
+          if(!m) return;
+          if(m[3]!=null){ dd.tests[t.k+'.r'] = Number(m[2]); dd.tests[t.k+'.l'] = Number(m[3]); }
+          else if(m[1]==='좌') dd.tests[t.k+'.l'] = Number(m[2]);
+          else if(m[1]==='우') dd.tests[t.k+'.r'] = Number(m[2]);
+          return;
+        }
+        const m = line.match(new RegExp('(?<![A-Za-z])' + examEsc(t.l) + '\\s*:?\\s*\\(?\\s*(?:(우|좌)\\s*)?(\\+-|±|\\+|-)(?:\\s*/\\s*(\\+-|±|\\+|-))?','i'));
+        if(!m) return;
+        if(!t.p){ dd.tests[t.k] = norm(m[2]); return; }
+        if(m[3]!=null){ dd.tests[t.k+'.r'] = norm(m[2]); dd.tests[t.k+'.l'] = norm(m[3]); }
+        else if(m[1]==='좌') dd.tests[t.k+'.l'] = norm(m[2]);
+        else if(m[1]==='우') dd.tests[t.k+'.r'] = norm(m[2]);
+      });
+    } else if(/^MMT\b/i.test(line)){
+      if(/^MMT\s*:\s*WNL/i.test(line)) dd.mmtWnl = true;
+      def.mmt.forEach(mm=>{
+        const m = line.match(new RegExp('(?<![A-Za-z])' + examEsc(mm.l) + '\\s*:?\\s*(?:(우|좌)\\s*)?([0-5][+-]?)(?:\\s*/\\s*([0-5][+-]?))?'));
+        if(!m) return;
+        if(m[3]!=null){ dd.mmt[mm.k+'.r'] = m[2]; dd.mmt[mm.k+'.l'] = m[3]; }
+        else if(m[1]==='좌') dd.mmt[mm.k+'.l'] = m[2];
+        else if(m[1]==='우') dd.mmt[mm.k+'.r'] = m[2];
+      });
+    }
+  });
+  // 실제로 읽힌 값이 하나도 없는 부위는 제외
+  Object.keys(out).forEach(k=>{
+    const d = out[k];
+    if(!Object.keys(d.rom).length && d.nrs==null && !Object.keys(d.tests).length && !Object.keys(d.mmt).length && !d.mmtWnl) delete out[k];
+  });
+  return out;
+}
+const CX_LINE_PREFIX = {cspine:'-경추부 : ', lspine:'-요추부 : '};
+// 복잡추나 임상소견 줄: 자보 복잡추나는 추간판(경추·요추)만 해당. 붙여넣은 차트 값 우선, 없으면 입력값, ROM 표기는 영어
+const CX_REGIONS = ['cspine','lspine'];
+function buildComplexExamLines(pasteText, ex){
+  const out = [];
+  const pasted = parseExamChart(pasteText || '');
+  CX_REGIONS.forEach(reg=>{
+    const dd = pasted[reg] || ((ex.regions.includes(reg) && ex.d[reg]) ? ex.d[reg] : null);
+    if(!dd) return;
+    const def = EXAM_DEFS[reg];
+    const t = def.tests.map(x=>examPairText(x.l, dd.tests, x.k, !!x.p)).filter(Boolean).join(' ');
+    const r = def.rom.map(x=>examPairText(x.l, dd.rom, x.k, !!x.p)).filter(Boolean).join(' ');
+    const seg = [t, r ? ('ROM ' + r) : ''].filter(Boolean).join(' / ');
+    if(seg) out.push(CX_LINE_PREFIX[reg] + seg);
+  });
+  return out.join('\n');
+}
+function cxPasteInfo(pv, text, lines, emptyMsg){
+  const t = (text || '').trim();
+  if(!t){ pv.style.cssText = 'font-size:11.5px;color:#94a3b8;margin:4px 0 6px;'; pv.textContent = emptyMsg; }
+  else if(!lines){ pv.style.cssText = 'font-size:12px;color:#c0392b;background:#fdecea;border:1px solid #e6a8a1;border-radius:8px;padding:6px 10px;margin:4px 0 6px;'; pv.textContent = '붙여넣은 차트에서 경추/요추 검사값을 읽지 못했습니다(<C-Spine check>·<L-Spine check> 머리글 또는 옛 요추·경추 MRI 차트 형식 확인).'; }
+  else { pv.style.cssText = 'font-size:12px;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:6px 10px;margin:4px 0 6px;white-space:pre-wrap;'; pv.textContent = '임상소견 줄에 반영된 값 (확인):\n' + lines; }
+}
+
+let jaboExamWarnEl = null;
+function jaboRefreshOutput(){
+  const herb = HERBS.find(h=>h.tag===state.jaboHerb);
+  const cx = state.jaboTherapy === 'complex';
+  const nw = isNewMode();
+  const cxLines = nw ? buildComplexExamLines(state.jaboComplexPaste, state.jaboExam) : JABO_LEGACY_COMPLEX_LINES;
+  const block = cx ? jaboComplexBlock(cxLines) : JABO_SIMPLE_BLOCK;
+  const examArg = nw ? buildExamText() : JABO_LEGACY_EXAM;
+  let jaboOut = JABO_TEMPLATE(block, state.jaboAdmission, herb?herb.line:'', herb?herb.tag:'', examArg);
+  if(nw) jaboOut = jaboOut.replace(/\n{2,}(\*\*교통사고시)/, '\n$1');   // 신규: 이학적 검사 블록과 교육문구 사이 빈 줄 제거
+  setOutput('jabo', jaboOut);
+  if(jaboExamWarnEl) jaboExamWarnEl.style.display = (nw && cx && !cxLines) ? 'block' : 'none';
+  const pv = document.getElementById('jaboCxPasteInfo');
+  if(pv) cxPasteInfo(pv, state.jaboComplexPaste, cxLines, '붙여넣지 않으면 위 이학적 검사 입력값으로 임상소견 줄을 만듭니다.');
+}
+
+function examMiniBtn(text, onClick){
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = text; b.onclick = onClick;
+  b.style.cssText = 'height:24px;padding:0 6px;border:1px solid var(--border-color);background:#fff;border-radius:6px;cursor:pointer;font-size:11.5px;font-weight:600;color:#475569;';
+  return b;
+}
+// 5° 단위 숫자 입력: [−] [값] [+] [슬라이더]. 빈칸에서 시작(기본값 없음), 처음 −/+ 누르면 정상값 기준.
+function examNumCtl(get, set, def, refresh, origin){
+  refresh = refresh || jaboRefreshOutput;
+  const n = def.n;
+  const org = ()=>{ const o = origin ? origin() : null; return o==null ? n : o; };
+  const mn = n===0 ? -40 : 0;
+  const mx = Math.max(def.max || (n===0 ? 20 : Math.ceil((n+15)/5)*5), org());
+  const wrap = document.createElement('span');
+  wrap.style.cssText = 'display:inline-flex;align-items:center;gap:2px;';
+  const mk = (t)=>{ const b = document.createElement('button'); b.type='button'; b.textContent=t;
+    b.style.cssText='width:17px;height:24px;padding:0;border:1px solid var(--border-color);background:#fff;border-radius:6px;cursor:pointer;font-weight:700;font-size:13px;line-height:1;'; return b; };
+  const minus = mk('−'), plus = mk('+');
+  const num = document.createElement('input');
+  num.type='number'; num.step=5; num.placeholder=String(org()); num.className='exam-num';
+  num.style.cssText='width:38px;height:24px;padding:0 1px;border:1px solid var(--border-color);border-radius:6px;font-size:12.5px;text-align:center;';
+  const paint = ()=>{ const v = get(); const unset = (v==null);
+    num.value = unset ? '' : String(v);
+    num.style.background = unset ? '#fff' : '#1e3a8a'; num.style.color = unset ? '' : '#fff'; num.style.fontWeight = unset ? '' : '700'; };
+  const apply = (v)=>{ if(v!==null) v = Math.max(mn, Math.min(mx, v)); set(v); paint(); refresh(); };
+  minus.onclick = ()=>{ const v = get(); apply(v==null ? org()-5 : v-5); };
+  plus.onclick  = ()=>{ const v = get(); apply(v==null ? org() : v+5); };
+  num.oninput = ()=>{
+    if(num.value==='' || isNaN(Number(num.value))){ set(null); num.style.background='#fff'; num.style.color=''; num.style.fontWeight=''; }
+    else { const v = Number(num.value); set(v); num.style.background='#1e3a8a'; num.style.color='#fff'; num.style.fontWeight='700'; }
+    refresh();
+  };
+  wrap.appendChild(minus); wrap.appendChild(num); wrap.appendChild(plus);   // 슬라이더는 제거(−/+ 버튼과 직접 입력만)
+  wrap.apply = apply;
+  paint();
+  return wrap;
+}
+function examCycleBtn(opts, get, set, refresh){
+  refresh = refresh || jaboRefreshOutput;
+  const b = document.createElement('button'); b.type='button';
+  const paint = ()=>{ const v = get(); b.textContent = (v==null) ? '·' : String(v);
+    b.style.background = (v==null) ? '#fff' : '#1e3a8a'; b.style.color = (v==null) ? '#94a3b8' : '#fff'; b.style.borderColor = (v==null) ? '' : '#1e3a8a'; };
+  b.style.cssText = 'min-width:34px;height:24px;padding:0 6px;border:1px solid var(--border-color);border-radius:6px;cursor:pointer;font-size:12.5px;font-weight:700;';
+  b.onclick = ()=>{ const v = get(); const i = (v==null) ? -1 : opts.indexOf(v); set(i+1>=opts.length ? null : opts[i+1]); paint(); refresh(); };
+  paint();
+  return b;
+}
+// 특수검사 −/±/+ 를 나란히 제시(클릭 = 선택, 선택된 것을 다시 클릭 = 해제)
+function examSegBtn(opts, get, set, refresh){
+  refresh = refresh || jaboRefreshOutput;
+  const wrap = document.createElement('span'); wrap.style.cssText = 'display:inline-flex;gap:2px;';
+  const lab = {'-':'−', '+-':'±', '+':'+'};
+  const btns = opts.map(o=>{
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = lab[o] || o;
+    b.style.cssText = 'min-width:30px;height:24px;padding:0 4px;border:1px solid var(--border-color);border-radius:6px;cursor:pointer;font-size:12.5px;font-weight:700;';
+    b.onclick = ()=>{ set(get()===o ? null : o); paint(); refresh(); };
+    wrap.appendChild(b); return {o, b};
+  });
+  const col = {'+':'#c0392b', '+-':'#d97706', '-':'#475569'};
+  const paint = ()=>{ const v = get(); btns.forEach(x=>{ const on = v===x.o;
+    x.b.textContent = (on ? '✓ ' : '') + (lab[x.o] || x.o);
+    x.b.style.background = on ? col[x.o] : '#fff'; x.b.style.color = on ? '#fff' : '#94a3b8'; x.b.style.borderColor = on ? col[x.o] : ''; }); };
+  paint();
+  wrap.repaint = paint;
+  return wrap;
+}
+const EXAM_MMT_GRADES = ['5','5-','4+','4','4-','3+','3','3-','2','1','0'];
+function examMmtSelect(get, set, refresh){
+  refresh = refresh || jaboRefreshOutput;
+  const sel = document.createElement('select');
+  sel.style.cssText = 'height:24px;min-width:54px;border:1px solid var(--border-color);border-radius:6px;font-size:12.5px;font-weight:700;padding:0 2px;cursor:pointer;';
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '·'; o0.style.cssText = 'background:#fff;color:#1e293b;'; sel.appendChild(o0);
+  EXAM_MMT_GRADES.forEach(g=>{ const o = document.createElement('option'); o.value = g; o.textContent = g; o.style.cssText = 'background:#fff;color:#1e293b;'; sel.appendChild(o); });
+  const paint = ()=>{ const v = get(); sel.value = (v==null) ? '' : String(v);
+    sel.style.background = (v==null) ? '#fff' : '#1e3a8a'; sel.style.color = (v==null) ? '#94a3b8' : '#fff'; };
+  sel.onchange = ()=>{ set(sel.value === '' ? null : sel.value); paint(); refresh(); };
+  paint();
+  return sel;
+}
+function examRowLabel(text, hint, w){
+  const lab = document.createElement('span');
+  lab.style.cssText = 'width:'+w+'px;font-size:12.5px;font-weight:600;';
+  lab.textContent = text;
+  if(hint){ const h = document.createElement('div'); h.style.cssText='font-weight:400;color:#94a3b8;font-size:11px;line-height:1.1;'; h.textContent = hint; lab.appendChild(h); }
+  return lab;
+}
+function examRomRow(dd, r, refresh, baseFn){
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:4px 4px;margin-bottom:6px;';
+  row.appendChild(examRowLabel(r.l, '정상 ' + r.n + '°', 94));
+  const ctls = [];
+  (r.p ? ['.r','.l'] : ['']).forEach(sfx=>{
+    if(r.p){ const s = document.createElement('span'); s.textContent = sfx==='.r' ? '우' : '좌'; s.style.cssText='font-size:11.5px;color:#64748b;'; row.appendChild(s); }
+    const c = examNumCtl(()=>dd.rom[r.k+sfx], v=>{ dd.rom[r.k+sfx] = v; }, r, refresh, baseFn ? (()=>{ const b = baseFn(); return b ? b.rom[r.k+sfx] : null; }) : null);
+    ctls.push(c); row.appendChild(c);
+  });
+  row.appendChild(examMiniBtn('정상', ()=>ctls.forEach(c=>c.apply(r.n))));
+  if(baseFn && baseFn()){ const b0 = examMiniBtn('초진', ()=>{ const b = baseFn(); (r.p ? ['.r','.l'] : ['']).forEach((sfx,i)=>{ const v = b.rom[r.k+sfx]; if(v!=null) ctls[i].apply(v); }); }); b0.title = '초진 차트 값으로 입력(측정값이 같을 때만)'; row.appendChild(b0); }
+  row.appendChild(examMiniBtn('×', ()=>ctls.forEach(c=>c.apply(null))));
+  return row;
+}
+function examRegionBox(reg, ctx){
+  const def = EXAM_DEFS[reg], dd = ctx ? ctx.data(reg) : examData(reg);
+  const refresh = ctx ? ctx.refresh : jaboRefreshOutput;
+  const box = document.createElement('div');
+  box.style.cssText = 'border:1px solid #cfe0f5;background:#f8fbff;border-radius:10px;padding:10px 12px;margin:0 0 10px;';
+  const h = document.createElement('div');
+  h.style.cssText = 'font-size:13.5px;font-weight:700;color:var(--primary-color);margin-bottom:8px;';
+  h.textContent = def.label;
+  const hs = document.createElement('span');
+  hs.style.cssText = 'font-size:11px;font-weight:400;color:#94a3b8;margin-left:8px;';
+  hs.textContent = 'ROM 각도(°) · 5° 단위 · 입력한 항목만 차팅에 반영';
+  h.appendChild(hs); box.appendChild(h);
+  const baseFn = (ctx && ctx.base) ? (()=>ctx.base(reg)) : null;
+  const base0 = baseFn ? baseFn() : null;
+  if(base0){
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin:0 0 8px;padding:6px 8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:11.5px;color:#166534;';
+    bar.appendChild(document.createTextNode((ctx.baseLabel || '초진') + ' 값이 미리 입력되어 있습니다. 오늘 재측정한 값으로 고치세요(고치지 않은 항목은 "변화 없음"으로 기록됩니다). NRS는 미리 채우지 않습니다.'));
+    box.appendChild(bar);
+  }
+  def.rom.forEach(r=>{ const row = examRomRow(dd, r, refresh, baseFn); row.querySelectorAll('button,input[type=range]').forEach(e=>{ e.tabIndex = -1; }); box.appendChild(row); });   // Tab 키는 숫자 입력칸끼리 이동
+
+  const nrsRow = document.createElement('div');
+  nrsRow.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin:6px 0 8px;';
+  nrsRow.appendChild(examRowLabel('NRS', (base0 && base0.nrs!=null) ? ('초진 ' + base0.nrs) : '', 58));
+  const nBtns = [];
+  const paintN = ()=>nBtns.forEach((b,i)=>{ const on = dd.nrs===i; b.style.background = on ? 'var(--primary-color)' : '#fff'; b.style.color = on ? '#fff' : 'var(--text-color)'; });
+  for(let i=0;i<=10;i++){
+    const b = document.createElement('button'); b.type='button'; b.textContent=String(i);
+    b.style.cssText='min-width:27px;height:26px;padding:0 3px;border:1px solid var(--border-color);border-radius:6px;cursor:pointer;font-size:12.5px;font-weight:600;';
+    b.onclick = ()=>{ dd.nrs = (dd.nrs===i ? null : i); paintN(); refresh(); };
+    nBtns.push(b); nrsRow.appendChild(b);
+  }
+  paintN(); box.appendChild(nrsRow);
+
+  const mkDet = (title, openKey, build)=>{
+    const det = document.createElement('details');
+    det.style.cssText = 'margin-top:6px;';
+    det.open = !!dd[openKey];
+    det.addEventListener('toggle', ()=>{ dd[openKey] = det.open; });
+    const sm = document.createElement('summary');
+    sm.style.cssText = 'cursor:pointer;font-size:12.5px;font-weight:600;color:#475569;padding:3px 0;';
+    sm.textContent = title; det.appendChild(sm);
+    const body = document.createElement('div'); body.style.cssText='padding-top:6px;'; build(body); det.appendChild(body);
+    box.appendChild(det);
+  };
+  const wnlRow = document.createElement('div');
+  wnlRow.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:6px;';
+  wnlRow.appendChild(examRowLabel('근력(MMT)', '', 112));
+  const wnlBtn = document.createElement('button'); wnlBtn.type = 'button';
+  const paintW = ()=>{ wnlBtn.textContent = dd.mmtWnl ? '이상 없음(WNL) ✓' : '이상 없음(WNL)';
+    wnlBtn.style.background = dd.mmtWnl ? 'var(--primary-color)' : '#fff'; wnlBtn.style.color = dd.mmtWnl ? '#fff' : 'var(--text-color)'; };
+  wnlBtn.style.cssText = 'height:26px;padding:0 12px;border:1px solid var(--border-color);border-radius:13px;cursor:pointer;font-size:12.5px;font-weight:600;';
+  wnlBtn.onclick = ()=>{ dd.mmtWnl = !dd.mmtWnl; paintW(); refresh(); };
+  paintW(); wnlRow.appendChild(wnlBtn);
+  const wnlHint = document.createElement('span'); wnlHint.style.cssText = 'font-size:11px;color:#94a3b8;'; wnlHint.textContent = '시행 후 이상 없을 때 한 번에 · 이상 근육은 아래에서 예외 입력';
+  wnlRow.appendChild(wnlHint);
+  box.appendChild(wnlRow);
+  mkDet('근력 개별 입력 (MMT · 4+, 4− 등 세부 등급 포함 / WNL 선택 시 예외 근육만)', 'openM', body=>{
+    def.mmt.forEach(m=>{
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-bottom:5px;';
+      row.appendChild(examRowLabel(m.l, '', 150));
+      ['.r','.l'].forEach(sfx=>{
+        const s = document.createElement('span'); s.textContent = sfx==='.r' ? '우' : '좌'; s.style.cssText='font-size:11.5px;color:#64748b;'; row.appendChild(s);
+        row.appendChild(examMmtSelect(()=>dd.mmt[m.k+sfx], v=>{ dd.mmt[m.k+sfx] = v; }, refresh));
+      });
+      body.appendChild(row);
+    });
+    const hint = document.createElement('div'); hint.style.cssText='font-size:11px;color:#94a3b8;'; hint.textContent = '목록에서 선택 (5, 5−, 4+, 4, 4−, 3+, 3, 3−, 2, 1, 0) · \'·\'는 미입력'; body.appendChild(hint);
+  });
+  mkDet('특수검사 (선택)', 'openT', body=>{
+    const segs = [];   // {seg, keys:[...]} 일괄 음성/해제용
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-bottom:8px;';
+    const allNeg = examMiniBtn('전체 음성(−) 채우기', ()=>{
+      segs.forEach(x=>x.keys.forEach(k=>{ if(dd.tests[k]==null) dd.tests[k] = '-'; }));
+      segs.forEach(x=>x.seg.repaint()); refresh();
+    });
+    const allClr = examMiniBtn('전체 해제', ()=>{
+      segs.forEach(x=>x.keys.forEach(k=>{ delete dd.tests[k]; }));
+      segs.forEach(x=>x.seg.repaint()); refresh();
+    });
+    bar.appendChild(allNeg); bar.appendChild(allClr);
+    const bh = document.createElement('span'); bh.style.cssText = 'font-size:11px;color:#94a3b8;'; bh.textContent = '시행한 검사만 쓰세요 · 비어 있는 항목만 −로 채우며 이미 입력한 값은 유지 · SLR 같은 각도 검사는 제외';
+    bar.appendChild(bh); body.appendChild(bar);
+    def.tests.forEach(t=>{
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-bottom:5px;';
+      row.appendChild(examRowLabel(t.l, t.deg ? '(정상 ≥' + t.n + ')' : '', 120));
+      if(t.deg){
+        const ctls = [];
+        ['.r','.l'].forEach(sfx=>{
+          const s = document.createElement('span'); s.textContent = sfx==='.r' ? '우' : '좌'; s.style.cssText='font-size:11.5px;color:#64748b;'; row.appendChild(s);
+          const c = examNumCtl(()=>dd.tests[t.k+sfx], v=>{ dd.tests[t.k+sfx] = v; }, t, refresh); ctls.push(c); row.appendChild(c);
+        });
+        row.appendChild(examMiniBtn('×', ()=>ctls.forEach(c=>c.apply(null))));
+      } else if(t.p){
+        ['.r','.l'].forEach(sfx=>{
+          const s = document.createElement('span'); s.textContent = sfx==='.r' ? '우' : '좌'; s.style.cssText='font-size:11.5px;color:#64748b;'; row.appendChild(s);
+          const sg = examSegBtn(['-','+-','+'], ()=>dd.tests[t.k+sfx], v=>{ dd.tests[t.k+sfx] = v; }, refresh);
+          segs.push({seg:sg, keys:[t.k+sfx]}); row.appendChild(sg);
+        });
+      } else {
+        const sg = examSegBtn(['-','+-','+'], ()=>dd.tests[t.k], v=>{ dd.tests[t.k] = v; }, refresh);
+        segs.push({seg:sg, keys:[t.k]}); row.appendChild(sg);
+      }
+      body.appendChild(row);
+    });
+    const hint = document.createElement('div'); hint.style.cssText='font-size:11px;color:#94a3b8;'; hint.textContent = '−/±/+ 중 하나를 클릭해 선택 · 선택한 버튼을 다시 누르면 해제 (우/좌 순서로 출력)'; body.appendChild(hint);
+  });
+  return box;
+}
+function renderExamSection(container, input){
+  const st = state.jaboExam;
+  const titleRow = el('div');
+  titleRow.style.cssText = 'display:flex;align-items:flex-start;gap:8px;';
+  const ttl = el('div','section-title','■ 이학적 검사 (초진)');
+  ttl.style.flex = '1';
+  titleRow.appendChild(ttl);
+  const rst = examMiniBtn('전체 초기화', ()=>{ state.jaboExam = { regions: [], d: {} }; state.jaboComplexPaste = ''; renderers.jabo(container); });
+  rst.style.cssText += 'background:#fdecea;color:#c0392b;border-color:#e6a8a1;flex-shrink:0;';
+  titleRow.appendChild(rst);
+  input.appendChild(titleRow);
+  const grp = el('div','tag-group');
+  EXAM_REGION_ORDER.forEach(reg=>{
+    grp.appendChild(tagBtn(EXAM_DEFS[reg].label, st.regions.includes(reg), ()=>{
+      const i = st.regions.indexOf(reg);
+      if(i>=0) st.regions.splice(i,1); else st.regions.push(reg);
+      renderers.jabo(container);
+    }));
+  });
+  input.appendChild(grp);
+  input.appendChild(el('div','desc-line','* 부위를 선택해 ROM·NRS를 입력하세요. 입력한 항목만 차팅에 반영되며 기본 숫자는 없습니다(정상 참고값은 입력 화면에만 표시). 근력·특수검사는 선택 사항입니다.'));
+  EXAM_REGION_ORDER.forEach(reg=>{ if(st.regions.includes(reg)) input.appendChild(examRegionBox(reg)); });
+  const warn = el('div','desc-line','* 복잡추나 선택 시 경추/요추의 특수검사·ROM 입력이 필요합니다(임상소견 줄에 반영됩니다).');
+  warn.style.color = '#c0392b'; warn.style.display = 'none'; warn.style.margin = '0 0 10px 2px';
+  jaboExamWarnEl = warn;
+  input.appendChild(warn);
+}
+
 // 1. 자보 차팅
 renderers.jabo = function(container){
   container.innerHTML = '';
@@ -1004,6 +1653,7 @@ renderers.jabo = function(container){
   ewOpenBtn.innerHTML = '8주<br>소견';
   ewOpenBtn.style.cssText = 'cursor:pointer;background:#fdecea;color:#c0392b;border:1px solid #c0392b;padding:4px 12px;border-radius:12px;font-size:13.5px;font-weight:600;line-height:1.3;text-align:center;white-space:normal;';
   ewOpenBtn.onclick = ()=>{ state.eightWeekModalOpen = true; renderers.jabo(container); };
+  if(isNewMode()) ewOpenBtn.innerHTML = '재평가<br>8주 소견';
   ewCol.appendChild(ewOpenBtn);
   const rvOpenBtn = el('button');
   rvOpenBtn.type = 'button';
@@ -1015,6 +1665,20 @@ renderers.jabo = function(container){
 
   input.appendChild(compactRow);
   input.appendChild(el('div','desc-line','* 입원 선택 시에만 "입원 경과관찰 필요" 문장이 포함됩니다.'));
+  jaboExamWarnEl = null;
+  if(isNewMode()){
+    if(state.jaboTherapy==='complex'){
+      input.appendChild(el('div','section-title','■ MRI 의뢰 차트 붙여넣기 (복잡추나 임상소견용 · 선택)'));
+      const cta = document.createElement('textarea');
+      cta.rows = 4; cta.placeholder = 'MRI 의뢰 시 차트를 붙여넣으면 그 검사값으로 임상소견 줄을 만듭니다. 저장되지 않습니다.';
+      cta.style.cssText = 'width:100%;box-sizing:border-box;border:1px solid var(--border-color);border-radius:8px;padding:8px;font-size:12px;font-family:inherit;';
+      cta.value = state.jaboComplexPaste;
+      cta.oninput = ()=>{ state.jaboComplexPaste = cta.value; jaboRefreshOutput(); };
+      input.appendChild(cta);
+      const cinfo = document.createElement('div'); cinfo.id = 'jaboCxPasteInfo'; input.appendChild(cinfo);
+    }
+    renderExamSection(container, input);
+  }
   input.appendChild(el('div','section-title','■ 한약&변증 선택 (1개 선택)'));
   const grp = el('div','tag-group');
   HERBS.forEach(h=>{
@@ -1047,9 +1711,7 @@ renderers.jabo = function(container){
   grid.appendChild(input);
   grid.appendChild(outputPanel('jabo','자보 차팅'));
   container.appendChild(grid);
-  const herb = HERBS.find(h=>h.tag===state.jaboHerb);
-  const therapyBlock = state.jaboTherapy === 'complex' ? JABO_COMPLEX_BLOCK : JABO_SIMPLE_BLOCK;
-  setOutput('jabo', JABO_TEMPLATE(therapyBlock, state.jaboAdmission, herb?herb.line:'', herb?herb.tag:''));
+  jaboRefreshOutput();
 
   if(state.eightWeekModalOpen) renderEightWeekModal(container);
 };
@@ -1128,6 +1790,8 @@ const EW_EXAMS = [
 ];
 const EW_EXAM_RESULT = { better:'호전됨', same:'변화 없음', resid:'잔존함' };
 const EW_RESID = ['통증','ROM 제한','일상동작 제한'];
+const EW2_NEURO = ['방사통·저림','감각저하','근력저하','없음'];
+const EW2_QUALITY = EW_QUALITY.filter(x=>x!=='방사통·저림');
 const EW_GOALS = ['통증 감소','기능 회복','일상·직무 복귀','재발 방지'];
 const EW_RECHECK = ['2주 후','4주 후'];
 function ewToday(){
@@ -1203,9 +1867,13 @@ function buildEightWeekSentence(ew){
   chronicSurg.forEach(l=> leadParts.push(l + ' 수술 기왕력'));
 
   const hasMain = !!(idParts.length || leadParts.length || imagingList.length);
-  const summaryText = buildEightWeekSummary(ew, hasMain);
+  const summaryText = isNewMode() ? buildEw2Summary(ew) : buildEightWeekSummary(ew, hasMain);
+  const mriLines = isNewMode() ? buildMriReadLines(ew) : '';
   if(!hasMain){
-    return summaryText ? ('[재평가 결과]\n' + summaryText) : '(항목을 1개 이상 선택해주세요)';
+    const parts = [];
+    if(mriLines) parts.push(mriLines);
+    if(summaryText) parts.push('[재평가 결과]\n' + summaryText);
+    return parts.length ? parts.join('\n') : '(항목을 1개 이상 선택해주세요)';
   }
 
   let sentence = '상기 환자는 ';
@@ -1214,10 +1882,431 @@ function buildEightWeekSentence(ew){
   if(leadParts.length) clauses.push(leadParts.join(', ') + (imagingList.length ? '이 있으며' : '이 있음'));
   if(imagingList.length) clauses.push('교통사고로 인해 시행한 영상 검사 상 ' + imagingList.join(', ') + ' 등의 객관적 이상 소견이 확인됨');
   sentence += clauses.join(', ') + '.';
-  const course = buildEightWeekCourse(ew);
+  const course = isNewMode() ? ew2Course(ew) : buildEightWeekCourse(ew);
   if(course) sentence += ' ' + course;
   sentence += ' 이에 8주 초과시에도 지속적인 치료가 필요할 것으로 사료됨.';
-  return '[장기치료가 필요한 사유]\n' + sentence + (summaryText ? '\n[재평가 결과]\n' + summaryText : '');
+  return '[장기치료가 필요한 사유]\n' + sentence + (mriLines ? '\n' + mriLines : '') + (summaryText ? '\n[재평가 결과]\n' + summaryText : '');
+}
+
+/* =========================================================
+   재평가(1차·2차) 공통 — 신규 방식
+   - 앞 차트(초진/MRI 의뢰/1차)를 붙여넣어 읽은 값과 오늘 입력한 값의 증감을 계산
+   - 저장 없음: 팝업을 닫으면 모두 초기화
+   ========================================================= */
+const REEVAL_MAX_REGIONS = 2;
+const EW2_COURSE_TYPES = EIGHT_WEEK_COURSE_TYPES.concat([
+  {id:'persist', label:'통증 지속', phrase:'통증이 지속되는 상태'},
+  {id:'limit', label:'기능 제한 지속', phrase:'일상 동작 제한이 지속되는 상태'},
+]);
+/* =========================================================
+   MRI 판독문 → 문장 분리 → 이상 소견 후보만 나열 → 의사가 체크
+   - 원문 문장 그대로 사용(요약·번역·해석 없음), 저장 없음
+   - 정확히 같은 반복 문장만 합침 / 비슷하지만 다른 문장은 "유사 문장"으로 표시(기본 해제)
+   ========================================================= */
+const MRI_ABN = /herniat|protru|bulg|extru|sequestr|stenos|\bHNP\b|\bHIVD\b|annular|fissure|\btear|compress|fractur|wedge|deformit|desiccat|degenerat|spondyl|osteophyt|arthrosis|hypertroph|edema|effusion|signal\s*change|modic|listhesis|scoliosis|kyphosis|narrowing|impinge|encroach|\bcyst|\bmass\b|lesion|syrinx|myelomalacia|thickening|tendinopath|tendinosis|bursitis|osteoarthr|contusion|bruise|meniscal|탈출|팽윤|돌출|협착|파열|골절|퇴행|변성|병변|손상|염증|부종|삼출|건병증|디스크/i;
+const MRI_NEG = /\b(no|not|without|negative|normal|unremarkable|intact|preserved|otherwise)\b|정상|없음|없다|음성|이상\s*없/i;
+const MRI_CLASS = [
+  ['fx', /fractur|compress|wedge|골절/i],
+  ['disc', /herniat|protru|bulg|extru|sequestr|\bHNP\b|\bHIVD\b|탈출|팽윤|돌출|디스크/i],
+  ['sten', /stenos|narrowing|협착/i],
+  ['deg', /desiccat|degenerat|퇴행|변성/i],
+  ['osteo', /arthrosis|spondyl|osteophyt|hypertroph/i],
+];
+function mriClasses(t){ return MRI_CLASS.filter(c=>c[1].test(t)).map(c=>c[0]); }
+function mriMentions(t){
+  const out = new Set(), re = /\b([CTLS]\d{1,2})(?:\s*-\s*([CTLS]?\d{1,2}))?\b/gi; let m;
+  while((m = re.exec(t))){
+    const a = m[1].toUpperCase(), mn = m[2] ? a + '-' + m[2].toUpperCase() : a;
+    if(mn==='T1' || mn==='T2') continue;   // T1/T2 영상 기법 표기는 레벨로 보지 않음
+    out.add(mn);
+  }
+  return out;
+}
+function parseMriRead(text){
+  const raw = String(text||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const res = {label:'', items:[], dup:0};
+  if(!raw.length) return res;
+  for(const ln of raw.slice(0,3)){
+    const m = ln.match(/\b([CTLS])\s*-?\s*SPINE\b/i);
+    if(m){ res.label = m[1].toUpperCase() + '-spine MRI'; break; }
+    if(/MRI/i.test(ln) && ln.length < 40){ res.label = ln.replace(/\s+/g,' '); break; }
+  }
+  const isFind = ln=>/^(\d+\s*[.)]\s*)?findings?\b/i.test(ln);
+  const isHx = ln=>/^(\d+\s*[.)]\s*)?(clinical\s*(history|information)|hx\b|임상)/i.test(ln);
+  const isRec = ln=>/^(rec(ommendation)?s?\b|opinion\b|f\/u\b|권고)/i.test(ln);
+  const isConcl = ln=>/^(\d+\s*[.)]\s*)?(impression|conclusion|결론|판독\s*소견)\b/i.test(ln);
+  const hasFind = raw.some(isFind);
+  let sec = hasFind ? 'pre' : 'find', zone = 'find';
+  const cand = [];
+  const pushLine = (ln)=>{
+    if(/^[:：]/.test(ln)){
+      if(cand.length){ const p = cand[cand.length-1]; p.t = p.t.replace(/[\s:：]+$/,'') + ': ' + ln.replace(/^[:：]\s*/,''); }
+      return;
+    }
+    const t = ln.replace(/^[-–•·*▪\s]+/,'').trim();
+    if(!t) return;
+    t.split(/(?<=\.)\s+(?=[A-Z가-힣])/).forEach(x=>{ if(x.trim()) cand.push({t:x.trim(), zone}); });
+    if(/^otherwise\b/i.test(t)) zone = 'concl';
+  };
+  raw.forEach(ln=>{
+    if(isHx(ln)){ sec = 'hx'; return; }
+    if(isFind(ln)){ sec = 'find'; zone = 'find'; const r = ln.replace(/^(\d+\s*[.)]\s*)?findings?\b\s*[:：]?\s*/i,''); if(r) pushLine(r); return; }
+    if(isConcl(ln)){ sec = 'find'; zone = 'concl'; const r = ln.replace(/^(\d+\s*[.)]\s*)?(impression|conclusion|결론|판독\s*소견)\b\s*[:：]?\s*/i,''); if(r) pushLine(r); return; }
+    if(isRec(ln)){ sec = 'rec'; return; }
+    if(sec !== 'find') return;
+    if(/^\(.*\)$/.test(ln)) return;                                  // 촬영 기법 줄
+    if(/\bMRI\b/i.test(ln) && ln.length < 40 && !MRI_ABN.test(ln)) return;  // 제목 줄
+    pushLine(ln);
+  });
+  const seen = new Map();
+  cand.forEach(c=>{
+    const key = c.t.toLowerCase().replace(/[^a-z0-9가-힣]/g,'');
+    if(!key) return;
+    if(seen.has(key)){ seen.get(key).dupN++; res.dup++; return; }
+    const abn = MRI_ABN.test(c.t), neg = MRI_NEG.test(c.t);
+    // 부정으로 시작하고 접속어(but/however 등)가 없는 문장은 순수 정상 문장으로 본다
+    const pureNeg = neg && /^(no|not|without|otherwise|negative)\b/i.test(c.t) && !/\b(but|however|although|while|except|though)\b|다만|그러나/i.test(c.t);
+    const it = {key, t:c.t, kind: abn && !neg ? 'abn' : (abn && neg && !pureNeg ? 'mixed' : 'other'), zone:c.zone, dupN:0, sim:false};
+    seen.set(key, it); res.items.push(it);
+  });
+  const prior = [];
+  res.items.forEach(it=>{
+    if(it.kind==='other') return;
+    const mn = mriMentions(it.t), cl = mriClasses(it.t);
+    if(prior.some(p=> cl.some(c=>p.cl.includes(c)) && [...mn].some(m=>p.mn.has(m)))) it.sim = true;
+    else prior.push({mn, cl});
+  });
+  return res;
+}
+function mriChecked(rd, it){ return rd.sel[it.key] !== undefined ? !!rd.sel[it.key] : (it.kind==='abn' && !it.sim); }
+function buildMriReadLines(ew){
+  const out = [];
+  (ew.mriReads || []).forEach(rd=>{
+    if(!(rd.text||'').trim()) return;
+    const p = parseMriRead(rd.text);
+    const pick = p.items.filter(it=>mriChecked(rd, it)).map(it=>it.t);
+    if(pick.length) out.push('영상검사(' + (p.label || 'MRI') + ' 판독): ' + pick.join(' / '));
+  });
+  return out.join('\n');
+}
+function renderMriReadSection(parent, ew, refresh){
+  parent.appendChild(el('div','section-title','MRI 판독문에서 소견 문장 선택 (선택)'));
+  parent.appendChild(el('div','desc-line','* 판독문 전체를 붙여넣으면 문장으로 나누어 이상 소견 후보만 나열합니다. 넣을 문장만 체크하세요(원문 문장 그대로 출력, 요약·번역 없음). 정확히 같은 반복 문장은 하나로 합칩니다. 입력은 저장되지 않으며, 환자 이름·번호 줄은 출력에 들어가지 않습니다.'));
+  const wrap = el('div'); parent.appendChild(wrap);
+  const tag = (txt, col, bg)=>{ const t = el('span', null, txt); t.style.cssText = 'font-size:10.5px;color:'+col+';background:'+bg+';border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap;'; return t; };
+  function mkRow(rd, it){
+    const lab = document.createElement('label');
+    const paint = (on)=>{ lab.style.cssText = 'display:flex;gap:8px;align-items:flex-start;padding:5px 8px;border:1px solid '+(on?'#0f4c81':'var(--border-color)')+';border-radius:8px;margin:3px 0;background:'+(on?'#eaf2fb':'#fff')+';cursor:pointer;font-size:12.5px;'; };
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = mriChecked(rd, it); cb.style.marginTop = '2px';
+    paint(cb.checked);
+    cb.onchange = ()=>{ rd.sel[it.key] = cb.checked; paint(cb.checked); refresh(); };
+    lab.appendChild(cb);
+    const sp = el('span', null, it.t); lab.appendChild(sp);
+    if(it.sim) lab.appendChild(tag('유사 문장 · 위 문장과 겹칠 수 있음', '#8a5a00', '#fff3d6'));
+    if(it.kind==='mixed') lab.appendChild(tag('정상/이상 표현 혼재 · 확인', '#8a5a00', '#fff3d6'));
+    if(it.dupN) lab.appendChild(tag('같은 문장 ' + it.dupN + '건 합침', '#475569', '#eef2f6'));
+    return lab;
+  }
+  function mkBox(rd, idx){
+    const b = el('div'); b.style.cssText = 'margin:6px 0 10px;';
+    const ta = document.createElement('textarea'); ta.rows = 5; ta.value = rd.text;
+    ta.placeholder = 'MRI 판독문 전체를 붙여넣으세요 (예: C-SPINE MRI … Findings … REC)';
+    ta.style.cssText = 'width:100%;box-sizing:border-box;border:1px solid var(--border-color);border-radius:8px;padding:8px;font-size:12px;font-family:inherit;background:#fff;';
+    b.appendChild(ta);
+    const st = el('div','desc-line',''); b.appendChild(st);
+    const list = el('div'); b.appendChild(list);
+    const paintList = ()=>{
+      list.innerHTML = '';
+      const p = parseMriRead(rd.text);
+      if(!rd.text.trim()){ st.textContent = ''; return; }
+      const main = p.items.filter(i=>i.kind!=='other'), rest = p.items.filter(i=>i.kind==='other');
+      st.textContent = '판독 구분: ' + (p.label || '확인 불가') + ' · 이상 소견 후보 ' + main.length + '건' + (p.dup ? ' · 반복 문장 ' + p.dup + '건 합침' : '');
+      if(!p.items.length){ list.appendChild(el('div','desc-line','읽을 수 있는 문장이 없습니다. Findings 이하 내용이 포함됐는지 확인해주세요.')); return; }
+      main.forEach(it=> list.appendChild(mkRow(rd, it)));
+      if(rest.length){
+        const d = document.createElement('details'); d.style.cssText = 'margin-top:4px;';
+        const sm = document.createElement('summary'); sm.textContent = '정상·기타 문장 ' + rest.length + '건 (필요한 것만 선택)';
+        sm.style.cssText = 'cursor:pointer;font-size:12px;color:#64748b;'; d.appendChild(sm);
+        rest.forEach(it=> d.appendChild(mkRow(rd, it)));
+        list.appendChild(d);
+      }
+    };
+    ta.oninput = ()=>{ rd.text = ta.value; paintList(); refresh(); };
+    paintList();
+    if(ew.mriReads.length > 1){
+      const rm = examMiniBtn('이 칸 삭제', ()=>{ ew.mriReads.splice(idx,1); paintAll(); refresh(); });
+      b.appendChild(rm);
+    }
+    return b;
+  }
+  function paintAll(){
+    wrap.innerHTML = '';
+    if(!ew.mriReads.length) ew.mriReads.push({text:'', sel:{}});
+    ew.mriReads.forEach((rd, i)=> wrap.appendChild(mkBox(rd, i)));
+    if(ew.mriReads.length < 2){
+      const add = examMiniBtn('+ 판독문 칸 추가 (경추·요추 등 최대 2)', ()=>{ ew.mriReads.push({text:'', sel:{}}); paintAll(); });
+      wrap.appendChild(add);
+    }
+  }
+  paintAll();
+}
+function reevalSubTitle(t){ const d = el('div', null, t); d.style.cssText = 'font-weight:700;color:#2980b9;font-size:12.5px;margin:12px 0 4px;'; return d; }
+// 붙여넣은 차트 종류 점검(값은 그대로 사용하고 경고만 표시)
+const EW_MRI_MARK = /MRI[^\n]{0,20}시행하기로|시행하기로[^\n]{0,10}MRI|MRI\s*의뢰\s*시/i;
+function ewChartCheck(kind, text){
+  const t = String(text||'');
+  if(!t.trim()) return '';
+  const h1 = /<[^>\n]+>\s*1차\s*재평가/.test(t), h2 = /<[^>\n]+>\s*2차\s*재평가/.test(t), mri = EW_MRI_MARK.test(t);
+  if(kind==='base'){
+    if(h1 || h2) return '이 칸은 초진 차트용인데 "' + (h2 ? '2차' : '1차') + ' 재평가" 차트가 들어온 것 같습니다. 칸을 확인해주세요(입력값은 그대로 사용됩니다).';
+    if(mri) return '이 칸은 초진 차트용인데 MRI 의뢰 차트(…MRI 시행하기로 함)가 들어온 것 같습니다. 칸을 확인해주세요(입력값은 그대로 사용됩니다).';
+  } else if(kind==='mri'){
+    if(h1 || h2) return '이 칸은 MRI 의뢰 차트용인데 "' + (h2 ? '2차' : '1차') + ' 재평가" 차트가 들어온 것 같습니다. 칸을 확인해주세요(입력값은 그대로 사용됩니다).';
+    if(!mri) return 'MRI 의뢰 사유 줄(…MRI 시행하기로 함)이 없어 MRI 의뢰 차트가 아닌 것 같습니다. 초진 차트를 넣은 것은 아닌지 확인해주세요(입력값은 그대로 사용됩니다).';
+  } else if(kind==='first'){
+    if(h2) return '이 칸은 1차 재평가 차트용인데 "2차 재평가" 차트가 들어온 것 같습니다. 칸을 확인해주세요(입력값은 그대로 사용됩니다).';
+    if(!h1) return '"1차 재평가"가 표기된 머리글이 없어 1차 재평가 차트가 아닌 것 같습니다. 초진·MRI 차트를 넣은 것은 아닌지 확인해주세요(입력값은 그대로 사용됩니다).';
+  }
+  return '';
+}
+function reevalPasteBox(parent, label, hint, get, set, onChange, rows, kind){
+  parent.appendChild(reevalSubTitle(label));
+  const ta = document.createElement('textarea');
+  ta.rows = rows || 3; ta.placeholder = hint;
+  ta.style.cssText = 'width:100%;box-sizing:border-box;border:1px solid var(--border-color);border-radius:8px;padding:8px;font-size:12px;font-family:inherit;background:#fff;';
+  ta.value = get();
+  const warn = document.createElement('div');
+  warn.style.cssText = 'font-size:12px;color:#c0392b;background:#fdecea;border:1px solid #e6a8a1;border-radius:8px;padding:6px 10px;margin:4px 0 0;';
+  const paintWarn = ()=>{ const m = kind ? ewChartCheck(kind, ta.value) : ''; warn.textContent = m ? ('⚠ ' + m) : ''; warn.style.display = m ? 'block' : 'none'; };
+  ta.oninput = ()=>{ set(ta.value); paintWarn(); onChange(); };
+  parent.appendChild(ta); parent.appendChild(warn); paintWarn();
+}
+function reevalRegionChips(parent, st, rerender){
+  const g = el('div','tag-group');
+  EXAM_REGION_ORDER.forEach(reg=>{
+    g.appendChild(tagBtn(EXAM_DEFS[reg].label, st.regions.includes(reg), ()=>{
+      const i = st.regions.indexOf(reg);
+      if(i>=0){ st.regions.splice(i,1); st.maxWarn = false; }
+      else if(st.regions.length >= REEVAL_MAX_REGIONS){ st.maxWarn = true; }
+      else { st.regions.push(reg); st.maxWarn = false; }
+      rerender();
+    }));
+  });
+  parent.appendChild(g);
+  const h = el('div','desc-line','* 재평가는 최대 2부위까지 선택할 수 있습니다.');
+  if(st.maxWarn){ h.style.color = '#c0392b'; h.textContent = '* 최대 2부위까지만 선택할 수 있습니다. 다른 부위를 선택하려면 먼저 선택을 해제해주세요.'; }
+  parent.appendChild(h);
+}
+function reevalBases(reg, sources){
+  return sources.filter(x=>(x.text||'').trim()).map(x=>({label:x.label, data: parseExamChart(x.text)[reg]})).filter(b=>b.data);
+}
+// 붙여넣은 차트에서 읽은 값 확인표
+function reevalBaseBox(slot, regs, sources){
+  slot.innerHTML = '';
+  const note = (txt, kind)=>{
+    const d = document.createElement('div');
+    const css = {grey:'font-size:11.5px;color:#94a3b8;margin:4px 0 6px;', red:'font-size:12px;color:#c0392b;background:#fdecea;border:1px solid #e6a8a1;border-radius:8px;padding:6px 10px;margin:4px 0 6px;', green:'font-size:12px;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:6px 10px;margin:4px 0 6px;white-space:pre-wrap;'};
+    d.style.cssText = css[kind]; d.textContent = txt; slot.appendChild(d);
+  };
+  const filled = sources.filter(x=>(x.text||'').trim());
+  if(!filled.length){ note('앞 차트를 붙여넣지 않으면 증감 없이 오늘 입력한 값만 차팅됩니다.', 'grey'); return; }
+  const found = [];
+  filled.forEach(sr=>{ const m = parseExamChart(sr.text); EXAM_REGION_ORDER.forEach(r=>{ if(m[r] && !found.includes(r)) found.push(r); }); });
+  note('붙여넣은 차트에서 읽은 부위: ' + (found.length ? found.map(r=>EXAM_DEFS[r].label).join(', ') : '없음 (<C-Spine check> 등 머리글 확인)'), found.length ? 'grey' : 'red');
+  regs.forEach(reg=>{
+    filled.forEach(sr=>{
+      const d = parseExamChart(sr.text)[reg];
+      if(!d) note('[' + sr.label + '] ' + EXAM_DEFS[reg].label + ' 블록을 읽지 못했습니다 (이 시점 대비 증감은 생략됩니다).', 'red');
+      else note('[' + sr.label + '에서 읽은 ' + EXAM_DEFS[reg].label + ' 값]\n' + examRegionLines(reg, d).join('\n'), 'green');
+    });
+  });
+}
+
+/* ---------- 2차 재평가 + 8주 소견 ---------- */
+function examTouched(dd){
+  if(!dd) return false;
+  if(dd.nrs!=null) return true;
+  const pf = dd._pf || {};
+  const dev = (store, tag)=>Object.keys(store||{}).some(k=>store[k]!=null && store[k]!==pf[tag+':'+k]);
+  if(dev(dd.rom,'rom')||dev(dd.tests,'tests')||dev(dd.mmt,'mmt')) return true;
+  if(dd.mmtWnl && !dd._pfW) return true;
+  return false;
+}
+function ew1Regs(ew){ return EXAM_REGION_ORDER.filter(r=>ew.re.regions.includes(r) && examTouched(ew.re.d1[r])); }
+function ew2Regs(ew){ return EXAM_REGION_ORDER.filter(r=>ew.re.regions.includes(r) && examTouched(ew.re.d[r])); }
+function buildEw1Chart(ew){
+  const re = ew.re, out = [];
+  ew1Regs(ew).forEach(reg=>{
+    const blk = buildRegionBlock(reg, re.d1[reg], reevalBases(reg, [{label:'초진', text:re.base}]), null, '1차 재평가');
+    if(blk) out.push(blk);
+  });
+  return out.join('\n');
+}
+function ew2Sources(ew){
+  const pasted = (ew.re.first||'').trim();
+  return [{label:'초진', text:ew.re.base},{label:'MRI 의뢰 시', text:ew.re.mri},{label:'1차 재평가', text: pasted ? ew.re.first : buildEw1Chart(ew)}];
+}
+function buildEw2Chart(ew){
+  const re = ew.re, out = [];
+  ew2Regs(ew).forEach(reg=>{
+    const blk = buildRegionBlock(reg, re.d[reg], reevalBases(reg, ew2Sources(ew)), null, '2차 재평가');
+    if(blk) out.push(blk);
+  });
+  return out.join('\n');
+}
+function ew2Timeline(ew, reg){
+  const dd = ew.re.d[reg] || examBlankData();
+  const bases = reevalBases(reg, ew2Sources(ew));
+  const tl = [];
+  const b0 = bases.find(b=>b.label==='초진');
+  if(!(b0 && b0.data.nrs!=null) && ew.course.initNrs) tl.push({label:'초진', v:ew.course.initNrs});
+  bases.forEach(b=>{ if(b.data.nrs!=null) tl.push({label:b.label, v:b.data.nrs}); });
+  if(dd.nrs!=null) tl.push({label:'2차 재평가', v:dd.nrs});
+  return tl;
+}
+function ew2Course(ew){
+  const regs = ew2Regs(ew);
+  const t = EW2_COURSE_TYPES.find(x=>x.id===ew.course.type);
+  const phrase = t ? t.phrase : null;
+  const init = [], cur = [];
+  regs.forEach(reg=>{
+    const tl = ew2Timeline(ew, reg);
+    const i0 = tl.find(x=>x.label==='초진'), c0 = tl.find(x=>x.label==='2차 재평가');
+    if(i0 && c0){ init.push({reg, v:i0.v}); cur.push({reg, v:c0.v}); }
+  });
+  const fmt = (arr)=> arr.length===1 ? String(arr[0].v) : arr.map(x=>x.v + '(' + EXAM_DEFS[x.reg].label + ')').join('·');
+  if(init.length) return '초진 시 NRS ' + fmt(init) + '에서 치료에도 현재 NRS ' + fmt(cur) + '로 ' + (phrase || '통증이 지속되는 상태') + '임.';
+  if(phrase) return '치료에도 ' + phrase + '임.';
+  return '';
+}
+function buildEw2Summary(ew){
+  const re = ew.re, lines = [];
+  if(re.neuro && re.neuro.length) lines.push('신경학적 증상: ' + EW2_NEURO.filter(x=>re.neuro.includes(x)).join(', ') + '.');
+  if(re.cond) lines.push('통증은 ' + re.cond + ' 기준으로 평가함.');
+  if(re.quality && re.quality.length){
+    const q = EW2_QUALITY.filter(x=>re.quality.includes(x));
+    const kinds = q.filter(x=>/통증$/.test(x));
+    const cl = [];
+    if(kinds.length) cl.push([kinds.join(', ') + '이 있고', kinds.join(', ') + '이 있음']);
+    if(q.includes('움직일 때 악화')) cl.push(['움직일 때 악화되며', '움직일 때 악화됨']);
+    lines.push('통증 양상: ' + cl.map((c,i)=> i===cl.length-1 ? c[1] : c[0]).join(' ') + '.');
+  }
+  const limits = EW_LIMITS.filter(x=>re.limits.includes(x)).concat(re.limitEtc.trim() ? [re.limitEtc.trim()] : []);
+  if(limits.length) lines.push('일상 동작 중 ' + limits.join(', ') + '에 제한이 있음.');
+  EXAM_REGION_ORDER.forEach(reg=>{
+    if(!ew2Regs(ew).includes(reg)) return;
+    const dd = re.d[reg];
+    const bases = reevalBases(reg, ew2Sources(ew));
+    const parts = [];
+    const tl = ew2Timeline(ew, reg);
+    if(tl.length >= 2) parts.push('NRS ' + tl.map(x=>x.v + '(' + x.label + ')').join(' → '));
+    const mk = (labels)=> labels.map(l=>bases.find(b=>b.label===l)).filter(Boolean).map(b=>({label:b.label, data:b.data})).concat([{label:'2차 재평가', data:dd}]);
+    const romPts = mk(['초진','1차 재평가']), tstPts = mk(['초진','MRI 의뢰 시','1차 재평가']);
+    const leg = (pts)=> '(' + pts.map(x=>exShort(x.label)).join('→') + ')';
+    const rom = examChainText(reg, romPts, 'rom');
+    if(rom) parts.push('ROM' + leg(romPts) + ' ' + rom);
+    const tst = examChainText(reg, tstPts, 'tests');
+    if(tst) parts.push('Special test' + leg(tstPts) + ' ' + tst);
+    const mmt = examChainText(reg, romPts, 'mmt');
+    if(mmt) parts.push('MMT' + leg(romPts) + ' ' + mmt);
+    if(parts.length) lines.push('- ' + EXAM_DEFS[reg].label + ': ' + parts.join('. ') + '.');
+  });
+  if(lines.length) lines.push('상기 재평가 소견은 교통사고 이후 지속되는 증상 및 기능 저하와 관련된 것으로 사료됨.');
+  return lines.join('\n');
+}
+// 2차 입력칸 미리 채움 기준: 1차 입력값 → 붙여넣은 1차 → MRI → 초진
+function ew2LatestBase(ew, reg){
+  const d1 = ew.re.d1[reg];
+  if(examTouched(d1)) return {data:d1, label:'1차 재평가'};
+  const order = [{label:'1차 재평가', text:ew.re.first},{label:'MRI 의뢰 시', text:ew.re.mri},{label:'초진', text:ew.re.base}];
+  for(const o of order){ if((o.text||'').trim()){ const d = parseExamChart(o.text)[reg]; if(d) return {data:d, label:o.label}; } }
+  return null;
+}
+// 1차 입력칸 미리 채움 기준: MRI → 초진
+function ew1LatestBase(ew, reg){
+  const order = [{label:'MRI 의뢰 시', text:ew.re.mri},{label:'초진', text:ew.re.base}];
+  for(const o of order){ if((o.text||'').trim()){ const d = parseExamChart(o.text)[reg]; if(d) return {data:d, label:o.label}; } }
+  return null;
+}
+function renderEw2Box(ew, slot, rerender, refresh0, hooks){
+  const re = ew.re;
+  const onPaste = ()=>{ paintS1(); paintS2(); refresh0(); };
+  const refresh1 = ()=>{ paintS2(); refresh0(); };
+  const box = el('div');
+  box.style.cssText = 'margin:0 0 10px;border:2px solid #c0392b;border-radius:10px;padding:10px 12px 12px;background:#fff7f6;';
+  const t = el('div', null, '재평가 (1차 = 4주 · 2차 = 8주) + 8주 소견');
+  t.style.cssText = 'font-weight:700;color:#c0392b;font-size:14.5px;';
+  box.appendChild(t);
+  box.appendChild(el('div','desc-line','* 1차(4주) 값만 입력하면 1차 재평가 차트만, 1차·2차(8주) 값을 모두 입력하면 8주 소견의 [재평가 결과]에 2차 결과가 반영됩니다. 실제 측정한 값만 입력하세요(소급·추정 금지). 값을 건드리지 않은 부위는 출력에서 제외됩니다.'));
+  reevalPasteBox(box, '① 초진 차트 붙여넣기', '초진 차트(이학적 검사 블록 포함)를 붙여넣으세요. 저장되지 않습니다.', ()=>re.base, v=>{ re.base = v; }, onPaste, 3, 'base');
+  reevalPasteBox(box, '② MRI 의뢰 시 차트 붙여넣기 (선택)', 'MRI 의뢰 차트(경과기록지용)를 붙여넣으면 "MRI 의뢰 시 이학적 검사"로 특수검사 경과에 반영됩니다.', ()=>re.mri, v=>{ re.mri = v; }, onPaste, 3, 'mri');
+  reevalPasteBox(box, '③ 1차 재평가 차트 붙여넣기 (선택 · 아래 1차 칸에 직접 입력했다면 불필요)', '다른 곳에서 작성한 1차 재평가 차트가 있을 때만 붙여넣으세요(붙여넣으면 이 차트가 1차 기준이 됩니다).', ()=>re.first, v=>{ re.first = v; }, onPaste, 3, 'first');
+  const baseSlot = el('div'); box.appendChild(baseSlot);
+  hooks.paint = ()=>reevalBaseBox(baseSlot, re.regions, ew2Sources(ew));
+  box.appendChild(reevalSubTitle('부위 선택 (최대 2 · 1차·2차 공통)'));
+  reevalRegionChips(box, re, rerender);
+  const mkSection = (title, color, store, baseFn, refreshFn)=>{
+    const head = el('div', null, title);
+    head.style.cssText = 'font-weight:700;color:'+color+';font-size:13.5px;margin:14px 0 2px;padding-top:8px;border-top:1px dashed #e6a8a1;';
+    const slotX = el('div');
+    const paint = ()=>{
+      slotX.innerHTML = '';
+      const regs = EXAM_REGION_ORDER.filter(r=>re.regions.includes(r));
+      if(!regs.length){ const h = el('div','desc-line','부위를 먼저 선택해주세요.'); slotX.appendChild(h); return; }
+      regs.forEach(reg=>{
+        const lb = baseFn(reg);
+        const ctx = { data: r=>(store[r] || (store[r] = examBlankData())), refresh: refreshFn, base: r=>{ const x = baseFn(r); return x ? x.data : null; }, baseLabel: lb ? lb.label : '' };
+        ctx.rebuild = ()=>{ paint(); refreshFn(); };
+        if(lb) examPrefill(ctx.data(reg), lb.data);
+        slotX.appendChild(examRegionBox(reg, ctx));
+      });
+    };
+    return {head, slotX, paint};
+  };
+  const s1 = mkSection('▶ 1차 재평가 입력 (4주)', '#0f4c81', re.d1, r=>ew1LatestBase(ew, r), refresh1);
+  const s2 = mkSection('▶ 2차 재평가 입력 (8주)', '#c0392b', re.d, r=>ew2LatestBase(ew, r), refresh0);
+  const paintS1 = s1.paint, paintS2 = s2.paint;
+  box.appendChild(s1.head); box.appendChild(s1.slotX);
+  box.appendChild(s2.head); box.appendChild(s2.slotX);
+  paintS1(); paintS2();
+  box.appendChild(reevalSubTitle('초진 NRS (초진 차트에서 NRS를 읽지 못했을 때만 선택 · 기본값 없음)'));
+  const ig = el('div','tag-group');
+  [5,6,7,8,9].forEach(n=> ig.appendChild(tagBtn(String(n), ew.course.initNrs===n, ()=>{ ew.course.initNrs = (ew.course.initNrs===n ? null : n); rerender(); })));
+  box.appendChild(ig);
+  box.appendChild(reevalSubTitle('경과 유형 (의사가 선택 · 8주 소견용)'));
+  const tg = el('div','tag-group');
+  EW2_COURSE_TYPES.forEach(ty=> tg.appendChild(tagBtn(ty.label, ew.course.type===ty.id, ()=>{ ew.course.type = (ew.course.type===ty.id ? null : ty.id); rerender(); })));
+  box.appendChild(tg);
+  box.appendChild(reevalSubTitle('제한 동작 (선택)'));
+  const lg = el('div','tag-group');
+  EW_LIMITS.forEach(q=> lg.appendChild(tagBtn(q, re.limits.includes(q), ()=>{ const i = re.limits.indexOf(q); if(i>=0) re.limits.splice(i,1); else re.limits.push(q); rerender(); })));
+  box.appendChild(lg);
+  const limIn = el('input','text-input'); limIn.type = 'text'; limIn.placeholder = '기타 제한 동작·직무 제한 직접 입력'; limIn.value = re.limitEtc;
+  limIn.oninput = (e)=>{ re.limitEtc = e.target.value; refresh0(); };
+  box.appendChild(limIn);
+  // 신경학적 증상 · 통증 양상 (접이식, 선택)
+  const nd = document.createElement('details'); nd.open = !!re.nOpen; nd.style.cssText = 'margin-top:10px;';
+  nd.addEventListener('toggle', ()=>{ re.nOpen = nd.open; });
+  const ns = document.createElement('summary'); ns.textContent = '신경학적 증상 · 통증 양상 (선택)';
+  ns.style.cssText = 'cursor:pointer;font-weight:700;color:#2980b9;font-size:12.5px;'; nd.appendChild(ns);
+  nd.appendChild(reevalSubTitle('신경학적 증상 (의사가 확인한 것만)'));
+  const ng = el('div','tag-group');
+  EW2_NEURO.forEach(n=> ng.appendChild(tagBtn(n, re.neuro.includes(n), ()=>{
+    const i = re.neuro.indexOf(n);
+    if(i>=0) re.neuro.splice(i,1);
+    else { if(n==='없음') re.neuro.length = 0; else { const j = re.neuro.indexOf('없음'); if(j>=0) re.neuro.splice(j,1); } re.neuro.push(n); }
+    re.nOpen = true; rerender();
+  })));
+  nd.appendChild(ng);
+  nd.appendChild(reevalSubTitle('통증 평가 조건 · 양상'));
+  const cg = el('div','tag-group');
+  EW_COND.forEach(c=> cg.appendChild(tagBtn('평가 조건: ' + c, re.cond===c, ()=>{ re.cond = (re.cond===c ? null : c); re.nOpen = true; rerender(); })));
+  nd.appendChild(cg);
+  const qg = el('div','tag-group');
+  EW2_QUALITY.forEach(q=> qg.appendChild(tagBtn(q, re.quality.includes(q), ()=>{ const i = re.quality.indexOf(q); if(i>=0) re.quality.splice(i,1); else re.quality.push(q); re.nOpen = true; rerender(); })));
+  nd.appendChild(qg);
+  box.appendChild(nd);
+  slot.appendChild(box);
 }
 
 function eightWeekBlankState(){
@@ -1228,6 +2317,8 @@ function eightWeekBlankState(){
     disabled:{checked:false,text:""},
     imaging:{cervicalDisc:false,lumbarDisc:false,stenosis:false,rotatorCuff:false,kneeOA:false,etc:false,etcText:""},
     course:{nrs:"", initNrs:null, type:null, regions:null, rom:null},
+    re:{ base:'', mri:'', first:'', regions:[], d1:{}, d:{}, limits:[], limitEtc:'', maxWarn:false, neuro:[], cond:null, quality:[], nOpen:false },
+    mriReads:[{text:'',sel:{}}],
     summary:{ open:false, acc:"", first:"", re:"", cond:null, quality:[], limits:[], limitEtc:"", exams:{}, rel:false, resid:[], goals:[], recheck:null }
   };
 }
@@ -1237,27 +2328,50 @@ function renderEightWeekModal(container){
   const overlay = el('div');
   overlay.id = 'eightWeekOverlay';
   overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;';
-  overlay.onclick = (e)=>{ if(e.target === overlay){ overlay.remove(); state.eightWeekModalOpen = false; state.eightWeek = eightWeekBlankState(); renderers.jabo(container); } };
+  // 신규 모드: 바깥 클릭으로는 닫히지 않음(✕로만 닫기) · 닫아도 입력값 유지(전체 초기화·새 환자 초기화로만 비움)
+  overlay.onclick = (e)=>{ if(e.target === overlay && !isNewMode()){ overlay.remove(); state.eightWeekModalOpen = false; state.eightWeek = eightWeekBlankState(); renderers.jabo(container); } };
 
   const box = el('div');
   box.style.cssText = 'background:#fff;border-radius:14px;max-width:960px;width:100%;max-height:90vh;overflow-y:auto;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,0.3);';
 
   const boxHeader = el('div');
   boxHeader.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;';
-  boxHeader.appendChild(el('div','section-title','■ 8주 초과 치료 필요성 소견'));
+  boxHeader.appendChild(el('div','section-title', isNewMode() ? '■ 재평가(1차·2차) · 8주 초과 치료 필요성 소견' : '■ 8주 초과 치료 필요성 소견'));
   const closeBtn = el('button', null, '✕');
   closeBtn.type = 'button';
   closeBtn.style.cssText = 'cursor:pointer;background:none;border:none;font-size:18px;color:var(--text-muted);line-height:1;';
-  closeBtn.onclick = ()=>{ overlay.remove(); state.eightWeekModalOpen = false; state.eightWeek = eightWeekBlankState(); renderers.jabo(container); };
-  boxHeader.appendChild(closeBtn);
+  closeBtn.onclick = ()=>{ overlay.remove(); state.eightWeekModalOpen = false; if(!isNewMode()) state.eightWeek = eightWeekBlankState(); renderers.jabo(container); };
+  const hdRight = el('div'); hdRight.style.cssText = 'display:flex;align-items:center;gap:10px;';
+  if(isNewMode()){
+    const rstBtn = examMiniBtn('전체 초기화', ()=>{
+      if(!confirm('이 팝업의 입력값과 붙여넣은 차트를 모두 비울까요?')) return;
+      state.eightWeek = eightWeekBlankState(); overlay.remove(); renderEightWeekModal(container);
+    });
+    rstBtn.style.cssText += 'background:#fdecea;color:#c0392b;border-color:#e6a8a1;';
+    hdRight.appendChild(rstBtn);
+  }
+  hdRight.appendChild(closeBtn);
+  boxHeader.appendChild(hdRight);
   box.appendChild(boxHeader);
-  box.appendChild(el('div','desc-line','* 다중선택, 클릭한 것만 반영됩니다. 팝업을 닫으면 입력값이 모두 초기화됩니다(환자마다 새로 시작).'));
+  box.appendChild(el('div','desc-line', isNewMode()
+    ? '* 다중선택, 클릭한 것만 반영됩니다. 팝업을 닫아도 입력값은 이 화면(브라우저 메모리)에 남고, 새로고침하거나 "전체 초기화"·"새 환자 초기화"를 누르면 비워집니다. 다음 환자 전에는 꼭 초기화하세요.'
+    : '* 다중선택, 클릭한 것만 반영됩니다. 팝업을 닫으면 입력값이 모두 초기화됩니다(환자마다 새로 시작).'));
 
   const grid = el('div','grid-layout');
   const input = el('div','input-panel');
 
+  const ew2Hooks = { paint: null };
   function refreshPreview(){
     setOutput('eightWeek', buildEightWeekSentence(ew));
+    if(isNewMode()){
+      setOutput('reeval1', buildEw1Chart(ew) || '(1차 재평가 값을 입력하면 4주 소견이 여기에 표시됩니다)');
+      if(ew2Hooks.paint) ew2Hooks.paint();
+      const a1 = ew1Regs(ew).length>0, a2 = ew2Regs(ew).length>0;
+      const vis = (id, on)=>{ const ta = document.getElementById('out-'+id); const pn = ta && ta.closest('.ew-outpanel'); if(pn) pn.style.display = on ? '' : 'none'; };
+      vis('eightWeek', !(a1 && !a2));
+      const st = document.getElementById('ewStatus');
+      if(st) st.textContent = a2 ? '현재 출력: 8주 소견(2차 재평가 결과 포함)' + (a1 ? ' + 4주 소견(1차 재평가)' : '') : (a1 ? '현재 출력: 4주 소견(1차 재평가)만 (2차 값을 입력하면 8주 소견까지 생성됩니다)' : '현재 출력: 8주 소견 (재평가 값 미입력)');
+    }
   }
   function rerenderModal(){
     const st = box.scrollTop;
@@ -1319,6 +2433,7 @@ function renderEightWeekModal(container){
     input.appendChild(imagingEtcInput);
   }
 
+  if(isNewMode()){ renderMriReadSection(input, ew, refreshPreview); renderEw2Box(ew, detSlot, rerenderModal, refreshPreview, ew2Hooks); } else {
   input.appendChild(el('div','section-title','치료 경과'));
   input.appendChild(el('div','desc-line','초진 NRS (미선택 시 6)'));
   const initGrp = el('div','tag-group');
@@ -1427,23 +2542,36 @@ function renderEightWeekModal(container){
   EW_RECHECK.forEach(q=> g7.appendChild(tagBtn('재평가 '+q, sm.recheck===q, ()=>{ sm.recheck = (sm.recheck===q ? null : q); sm.open = true; rerenderModal(); })));
   det.appendChild(g7);
   detSlot.appendChild(det);
+  }
 
   grid.appendChild(input);
   const preview = outputPanel('eightWeek', '8주 소견');
   const previewBtn = preview.querySelector('button');
-  previewBtn.textContent = '복사하고 닫기';
+  previewBtn.textContent = isNewMode() ? '8주 소견 복사' : '복사하고 닫기';
   previewBtn.style.background = '#fdecea';
   previewBtn.style.border = '1px solid #c0392b';
   previewBtn.style.color = '#c0392b';
   previewBtn.onclick = ()=>{
     const ta = document.getElementById('out-eightWeek');
     try{ navigator.clipboard.writeText(ta.value).then(showToast); } catch(e){ showToast(); }
+    if(isNewMode()) return;   // 신규 모드: 복사해도 팝업·입력값 유지
     overlay.remove();
     state.eightWeek = eightWeekBlankState();
     state.eightWeekModalOpen = false;
     renderers.jabo(container);
   };
-  grid.appendChild(preview);
+  let rightCol = preview;
+  if(isNewMode()){
+    const mk = (id, title, btnText, h)=>{ const pn = outputPanel(id, title); pn.classList.add('ew-outpanel'); const bt = pn.querySelector('button'); bt.textContent = btnText; pn.querySelector('textarea').style.height = h; return pn; };
+    const p1 = mk('reeval1', '4주 소견 (1차 재평가 차트)', '4주 소견 복사', '170px');
+    preview.classList.add('ew-outpanel');
+    preview.querySelector('textarea').style.height = '380px';
+    const status = el('div'); status.id = 'ewStatus';
+    status.style.cssText = 'font-size:12px;font-weight:600;color:#c0392b;background:#fdecea;border:1px solid #e6a8a1;border-radius:8px;padding:6px 10px;';
+    rightCol = el('div'); rightCol.style.cssText = 'display:flex;flex-direction:column;gap:12px;';
+    rightCol.appendChild(status); rightCol.appendChild(p1); rightCol.appendChild(preview);
+  }
+  grid.appendChild(rightCol);
   box.appendChild(grid);
 
   overlay.appendChild(box);
@@ -1737,11 +2865,151 @@ renderers.manualTherapy = function(container){
     myotendon: [ 'manualTherapy_myotendon', '근건이완수기요법', MYOTENDON_TEXT ],
   };
   const [tabId, title, text] = map[state.activeSub.manualTherapy];
+  if(isNewMode() && state.activeSub.manualTherapy==='complex'){ renderManualComplexNew(container); return; }
   renderFixedTextBlock(container, tabId, title, text);
 };
+// 수기요법 복잡추나(신규): 임상소견 줄을 차트 붙여넣기(A) 또는 직접 입력(B)로 생성. 자보 탭과 별도 상태
+function renderManualComplexNew(container){
+  const m = state.mtCx;
+  const grid = el('div','grid-layout');
+  const input = el('div','input-panel');
+  const lines = ()=>buildComplexExamLines(m.paste, m);
+  const info = document.createElement('div');
+  const warn = el('div','desc-line','* 임상소견 줄이 비어 있습니다. 차트를 붙여넣거나 아래에서 경추/요추 특수검사·ROM을 입력해주세요.');
+  warn.style.color = '#c0392b'; warn.style.margin = '0 0 10px 2px';
+  const refresh = ()=>{
+    const l = lines();
+    setOutput('manualTherapy_complex', jaboComplexBlock(l));
+    cxPasteInfo(info, m.paste, l, '붙여넣지 않으면 아래에서 입력한 값으로 임상소견 줄을 만듭니다.');
+    warn.style.display = l ? 'none' : 'block';
+  };
+  const titleRow = el('div'); titleRow.style.cssText = 'display:flex;align-items:flex-start;gap:8px;';
+  const ttl = el('div','section-title','■ 복잡추나 임상소견 (A: 차트 붙여넣기 · B: 직접 입력)'); ttl.style.flex = '1'; titleRow.appendChild(ttl);
+  const rst = examMiniBtn('전체 초기화', ()=>{ state.mtCx = { paste:'', regions:[], d:{} }; container.innerHTML = ''; renderers.manualTherapy(container); });
+  rst.style.cssText += 'background:#fdecea;color:#c0392b;border-color:#e6a8a1;flex-shrink:0;';
+  titleRow.appendChild(rst); input.appendChild(titleRow);
+  input.appendChild(el('div','desc-line','* 붙여넣은 차트가 있으면 그 값이 우선이며, 환자가 바뀌면 "전체 초기화"를 눌러주세요. 값은 저장되지 않습니다.'));
+  input.appendChild(el('div','section-title','A. 차트 붙여넣기 (MRI 의뢰 차트·초진 차트 등)'));
+  const cta = document.createElement('textarea');
+  cta.rows = 4; cta.placeholder = '차트를 붙여넣으면 그 검사값으로 임상소견 줄을 만듭니다.';
+  cta.style.cssText = 'width:100%;box-sizing:border-box;border:1px solid var(--border-color);border-radius:8px;padding:8px;font-size:12px;font-family:inherit;';
+  cta.value = m.paste;
+  cta.oninput = ()=>{ m.paste = cta.value; refresh(); };
+  input.appendChild(cta); input.appendChild(info);
+  input.appendChild(el('div','section-title','B. 직접 입력 (부위 선택)'));
+  const grp = el('div','tag-group');
+  const boxes = el('div');
+  const paintBoxes = ()=>{
+    boxes.innerHTML = '';
+    CX_REGIONS.filter(r=>m.regions.includes(r)).forEach(reg=>{
+      const ctx = { data: r=>(m.d[r] || (m.d[r] = examBlankData())), refresh, base: null, baseLabel: '' };
+      ctx.rebuild = ()=>{ paintBoxes(); refresh(); };
+      boxes.appendChild(examRegionBox(reg, ctx));
+    });
+  };
+  CX_REGIONS.forEach(reg=>{
+    grp.appendChild(tagBtn(EXAM_DEFS[reg].label, m.regions.includes(reg), ()=>{
+      const i = m.regions.indexOf(reg); if(i>=0) m.regions.splice(i,1); else m.regions.push(reg);
+      container.innerHTML = ''; renderers.manualTherapy(container);
+    }));
+  });
+  input.appendChild(grp); input.appendChild(boxes); input.appendChild(warn);
+  paintBoxes();
+  grid.appendChild(input);
+  grid.appendChild(outputPanel('manualTherapy_complex', '복잡추나'));
+  container.appendChild(grid);
+  refresh();
+}
+
+// 3-N. MRI 검사의뢰(신규 방식): 선택식 이학적 검사 + 초진 차트 붙여넣기 증감
+const MRI_PART_REGION = {'L-spine':'lspine','C-spine':'cspine','Hip Joint':'hip','Elbow':'elbow','Shoulder':'shoulder','Wrist':'wrist','Knee':'knee','Ankle':'ankle'};
+function mriNewText(withDelta){
+  const part = state.mriPart;
+  if(!part) return '(좌측에서 부위를 선택해주세요)';
+  const reg = MRI_PART_REGION[part], mn = state.mriNew;
+  const dd = mn.d[reg] || examBlankData();
+  const reason = EXAM_PARTS[part].split('\n')[0];
+  const base = withDelta ? (parseExamChart(mn.paste)[reg] || null) : null;
+  const extra = ((reg==='cspine'||reg==='lspine') && mn.sensory.trim()) ? ['Sensory : ' + mn.sensory.trim()] : [];
+  const blk = buildRegionBlock(reg, dd, base ? [{data:base, label:'초진'}] : null, extra);
+  return reason + '\n' + (blk || '(좌측에서 이학적 검사를 입력해주세요)');
+}
+function renderMriNew(container){
+  container.innerHTML = '';
+  const mn = state.mriNew;
+  const grid = el('div','grid-layout');
+  const input = el('div','input-panel');
+  const titleRow = el('div'); titleRow.style.cssText = 'display:flex;align-items:flex-start;gap:8px;';
+  const ttl = el('div','section-title','■ 부위 선택 (1개)'); ttl.style.flex = '1'; titleRow.appendChild(ttl);
+  const rst = examMiniBtn('전체 초기화', ()=>{ state.mriNew = { paste:'', sensory:'', d:{} }; renderMriNew(container); });
+  rst.style.cssText += 'background:#fdecea;color:#c0392b;border-color:#e6a8a1;flex-shrink:0;';
+  titleRow.appendChild(rst); input.appendChild(titleRow);
+  const grp = el('div','tag-group');
+  Object.keys(EXAM_PARTS).forEach(p=>{
+    grp.appendChild(tagBtn(p, state.mriPart===p, ()=>{ state.mriPart = p; renderMriNew(container); }));
+  });
+  input.appendChild(grp);
+  let previewBox = null, paintBoxRef = null;
+  const refresh = ()=>{
+    setOutput('mriRequest', mriNewText(true));
+    if(previewBox) paintBase();
+  };
+  const paintBase = ()=>{
+    const reg = MRI_PART_REGION[state.mriPart];
+    previewBox.innerHTML = '';
+    if(!mn.paste.trim()){
+      previewBox.style.cssText = 'font-size:11.5px;color:#94a3b8;margin:4px 0 6px;';
+      previewBox.textContent = '붙여넣지 않으면 증감 없이 입력한 값만 차팅됩니다(앞 차트가 없는 경우).';
+      return;
+    }
+    const base = parseExamChart(mn.paste)[reg];
+    if(!base){
+      previewBox.style.cssText = 'font-size:12px;color:#c0392b;background:#fdecea;border:1px solid #e6a8a1;border-radius:8px;padding:6px 10px;margin:4px 0 6px;';
+      previewBox.textContent = '붙여넣은 차트에서 이 부위의 검사값을 읽지 못했습니다. <' + EXAM_DEFS[reg].head + '> 블록이 포함됐는지 확인해주세요(증감 없이 입력값만 차팅됩니다).';
+      return;
+    }
+    previewBox.style.cssText = 'font-size:12px;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:6px 10px;margin:4px 0 6px;white-space:pre-wrap;';
+    previewBox.textContent = '초진에서 읽은 값 (확인):\n' + examRegionLines(reg, base).join('\n');
+  };
+  if(state.mriPart){
+    const reg = MRI_PART_REGION[state.mriPart];
+    input.appendChild(el('div','section-title','■ 초진 차트 붙여넣기 (선택 · 증감 계산용)'));
+    const ta = document.createElement('textarea');
+    ta.rows = 5; ta.placeholder = '초진 차트(또는 이학적 검사 블록)를 붙여넣으세요. 저장되지 않으며 이 화면에서만 사용됩니다.';
+    ta.style.cssText = 'width:100%;box-sizing:border-box;border:1px solid var(--border-color);border-radius:8px;padding:8px;font-size:12px;font-family:inherit;';
+    ta.value = mn.paste;
+    ta.oninput = ()=>{ mn.paste = ta.value; if(paintBoxRef) paintBoxRef(); refresh(); };
+    input.appendChild(ta);
+    previewBox = document.createElement('div'); input.appendChild(previewBox);
+    input.appendChild(el('div','section-title','■ 이학적 검사 (MRI 의뢰 시 재측정 · 입력한 항목만 반영)'));
+    const boxSlot = document.createElement('div'); input.appendChild(boxSlot);
+    const ctx = { data: r=>(mn.d[r] || (mn.d[r] = examBlankData())), refresh, base: r=>(parseExamChart(mn.paste)[r] || null), baseLabel: '초진' };
+    const paintBox = ()=>{ const bb = ctx.base(reg); if(bb) examPrefill(ctx.data(reg), bb); boxSlot.innerHTML = ''; boxSlot.appendChild(examRegionBox(reg, ctx)); };
+    ctx.rebuild = ()=>{ paintBox(); refresh(); };
+    paintBoxRef = paintBox;
+    paintBox();
+    if(reg==='cspine' || reg==='lspine'){
+      input.appendChild(el('div','section-title','■ Sensory (선택 · 직접 입력)'));
+      const si = document.createElement('input'); si.type = 'text'; si.placeholder = '예: 우둔부통증, 우하지후면저림';
+      si.style.cssText = 'width:100%;box-sizing:border-box;border:1px solid var(--border-color);border-radius:8px;padding:7px 9px;font-size:13px;';
+      si.value = mn.sensory; si.oninput = ()=>{ mn.sensory = si.value; refresh(); };
+      input.appendChild(si);
+    }
+    input.appendChild(el('div','desc-line','* 값은 기본 입력 없이 실제로 측정한 항목만 입력하세요. 좌/우는 항목마다 우·좌로 직접 입력합니다. 초진 차트를 붙여넣으면 초진 대비 증감 줄이 출력에 추가됩니다.'));
+  } else {
+    input.appendChild(el('div','desc-line','* 부위를 선택하면 이학적 검사 입력이 나타납니다.'));
+  }
+  grid.appendChild(input);
+  const panel = outputPanel('mriRequest','MRI 경과기록지');
+  grid.appendChild(panel);
+  container.appendChild(grid);
+  if(previewBox) paintBase();
+  setOutput('mriRequest', mriNewText(true));
+}
 
 // 3. MRI 검사의뢰양식
 renderers.mriRequest = function(container){
+  if(isNewMode()) return renderMriNew(container);
   container.innerHTML = '';
   const grid = el('div','grid-layout');
   const input = el('div','input-panel');
@@ -1765,6 +3033,16 @@ renderers.mriRequest = function(container){
 };
 
 // 4. 경근무늬검사 (서브: 시행사유/결과 평가기)
+/* 신규 방식: 시행사유의 NRS 고정 문구(초진 6 → 1차 6) 대신 의사가 선택한 값으로 생성 */
+function muscleReasonText(part){
+  const base = MUSCLE_TEXTURE[part];
+  if(!isNewMode()) return base;
+  const a = state.muscleNrs.init, b = state.muscleNrs.first;
+  const mid = (a!=null && b!=null)
+    ? ('(초진 NRS ' + a + ' → 1차검사 NRS ' + b + ') ' + (a===b ? '유지 양상이' : (a>b ? (a-b>=3 ? '호전 후 잔존 양상이' : '호전이 더딘 잔존 양상이') : '악화 양상이')) + ' 지속되며')
+    : '이 지속되며';
+  return base.replace('(초진 NRS 6 → 1차검사 NRS 6) 유지 양상이 지속되며', mid);
+}
 function renderMuscleTextureReason(container){
   const grid = el('div','grid-layout');
   const input = el('div','input-panel');
@@ -1774,10 +3052,21 @@ function renderMuscleTextureReason(container){
     grp.appendChild(tagBtn(p, state.muscleTexture===p, ()=>{ state.muscleTexture=p; renderers.muscleTexture(container); }));
   });
   input.appendChild(grp);
+  if(isNewMode()){
+    const nrsRow = (title, key)=>{
+      input.appendChild(el('div','section-title', title));
+      const g = el('div','tag-group');
+      for(let n=0;n<=10;n++) g.appendChild(tagBtn(String(n), state.muscleNrs[key]===n, ()=>{ state.muscleNrs[key] = (state.muscleNrs[key]===n ? null : n); renderers.muscleTexture(container); }));
+      input.appendChild(g);
+    };
+    nrsRow('■ 초진 NRS (기본 6 · 다시 누르면 해제)', 'init');
+    nrsRow('■ 1차 검사 시점 NRS (기본 6 · 다시 누르면 해제)', 'first');
+    input.appendChild(el('div','desc-line','* 두 값을 모두 선택하면 문장에 "(초진 NRS a → 1차검사 NRS b)"와 경과 표현(유지/호전이 더딘 잔존/호전 후 잔존/악화)이 반영되고, 하나라도 비우면 수치 없이 "방사통이 지속되며"로 작성됩니다. 기본값 6은 이전 고정 문구와 같은 값이므로, 실제 점수가 다르면 반드시 바꿔주세요.'));
+  }
   grid.appendChild(input);
   grid.appendChild(outputPanel('muscleTexture','경근무늬검사 시행사유'));
   container.appendChild(grid);
-  setOutput('muscleTexture', state.muscleTexture ? MUSCLE_TEXTURE[state.muscleTexture] : '(좌측에서 부위를 선택해주세요)');
+  setOutput('muscleTexture', state.muscleTexture ? muscleReasonText(state.muscleTexture) : '(좌측에서 부위를 선택해주세요)');
 }
 
 function renderMuscleTextureEvaluator(container){
