@@ -294,7 +294,7 @@ Lat. bending 20/30 Rotation 35/55
 Neurologic test
 Motor : intact
 Sensory : 우둔부통증, 우하지후면저림.`,
-  "C-spine": `* 환자 지속적 치료 및 및 안정 휴식에도 불구하고 경추통을 지속적으로 호소하여 X-ray 검사상의 이상 소견과 타박으로 인한 단순근육염좌 이외의 경추부 신경학적 이상 유무 확인을 위한 정밀검사 필요하리라 판단되어, C-spine MRI 시행하기로 함.
+  "C-spine": `* 환자 지속적 치료 및 안정 휴식에도 불구하고 경추통을 지속적으로 호소하여 X-ray 검사상의 이상 소견과 타박으로 인한 단순근육염좌 이외의 경추부 신경학적 이상 유무 확인을 위한 정밀검사 필요하리라 판단되어, C-spine MRI 시행하기로 함.
 Compression (+-) spurling +/-
 ROM
 Flexion 45 통증 Extension 10
@@ -835,6 +835,10 @@ const REFERENCE_NOTES = {
 /* 도구 자체의 기능/코드 변경 이력 (유의사항=임상·청구 정책 메모와는 별개). 최신순.
    과거 항목(2026-09-15 이전)은 GitHub 커밋 날짜 기준으로 소급 정리한 것으로, 세부 커밋 단위까지는 대략적으로 묶은 것임 */
 const RELEASE_NOTES = [
+  { d: "2026-11-30", items: [
+    "[신규] 신규 모드 MRI 검사의뢰(C-spine): '견갑부 방사통' 선택 추가 — 측(우·좌·양측), 부위(견갑극 위쪽·견갑골 상부 C4-5/C5-6, 견갑골 내측연 중·하부 C6-7, 견갑골 하각 부근 C7-T1), 양상(방사통·저림)을 고르면 MRI 의뢰 사유 문장에 증상과 의심 신경근 레벨이 들어가고, 차트에는 직접 입력한 감각 소견과 함께 'Sensory / Referred pain : …' 한 줄(레벨 없이)로 기록됩니다. C-spine 사유 문장의 '및 및' 오타도 고쳤습니다.",
+    "[개선] 신규 모드 MRI 검사의뢰·4주 소견(1차 재평가) 차트: 현재 값 줄과 별도의 '초진 대비 :' 줄을 따로 쓰던 방식을 없애고, 한 줄에 'ROM(초진 대비) : Flexion 30→35 … Rotation 60/60→50/50  NRS 6→5'처럼 앞값→현재값으로 표기합니다. 특수검사·근력은 바뀐 항목만 화살표로 표기하고 바뀐 항목이 있을 때만 머리말에 (초진 대비)를 붙입니다. 이 차트를 다시 붙여넣으면 화살표 뒤의 현재 값만 읽습니다.",
+  ]},
   { d: "2026-11-28", items: [
     "[개선] 신규 모드 이학적 검사 입력: ROM 슬라이더 막대와 숫자칸의 위아래 화살표(스피너, 숫자가 잘리던 원인)를 제거하고(−/+ 버튼·직접 입력만), 숫자칸·버튼·이름칸 크기를 줄여 ROM·NRS(0~10)·특수검사(−/±/+) 행이 팝업 기본 폭에서 한 줄에 들어오도록 조정했습니다.",
     "[개선] 신규 모드 증감 표시를 차이값(+15)에서 시점별 실제 수치 화살표로 변경 — ROM은 'Flexion 45→55→60'(변화 없어도 20→20), 좌우 항목은 Rt/Lt 표기, 특수검사·근력은 모든 시점이 같으면 값 하나만(음성·정상은 생략)·변하면 화살표(숫자는 45→60, 부호가 들어간 값은 같은 값이 이어지면 묶어서 '+ (초진~1차) → -'). 8주 소견은 초진→(MRI)→1차→2차를 한 줄로 잇고, 일부 시점에 값이 없으면 (초진→2차)처럼 표기. MRI 탭 '초진 대비'와 4주 소견에도 동일 적용.",
@@ -983,7 +987,7 @@ const state = {
   jaboTherapy: "simple",
   jaboAdmission: "inpatient",
   jaboExam: { regions: [], d: {} },
-  mriNew: { paste: '', sensory: '', d: {} },
+  mriNew: { paste: '', sensory: '', d: {}, sx: { side:null, locs:[], q:[] } },
   jaboVisit: 'first',
   mtCx: { paste:'', regions:[], d:{} },
   muscleNrs: { init: 6, first: 6 },
@@ -1146,27 +1150,61 @@ function examPrefill(dd, base){
   else if(!base.mmtWnl && dd._pfW && dd.mmtWnl){ dd.mmtWnl = false; dd._pfW = false; }
 }
 // 한 부위의 차트 줄(머리글 제외)
-function examRegionLines(reg, dd){
+// base(앞 차트 값)가 있으면 같은 줄에 '앞값→현재값'으로 표기하고 머리말에 (초진 대비) 등을 붙임
+function examRegionLines(reg, dd, base, baseLabel){
   const def = EXAM_DEFS[reg], lines = [];
-  const romParts = def.rom.map(r=>examPairText(r.l, dd.rom, r.k, !!r.p)).filter(Boolean);
-  const nrsTxt = dd.nrs!=null ? ('NRS ' + dd.nrs) : '';
-  if(romParts.length) lines.push('ROM : ' + romParts.join(' ') + (nrsTxt ? ('             ' + nrsTxt) : ''));
+  const tag = base ? '(' + (baseLabel || '초진') + ' 대비)' : '';
+  const romParts = def.rom.map(r=>examCmpText(r.l, dd.rom, base && base.rom, r.k, !!r.p, true)).filter(Boolean);
+  const nrsTxt = dd.nrs!=null ? ('NRS ' + ((base && base.nrs!=null) ? base.nrs + '→' : '') + dd.nrs) : '';
+  if(romParts.length) lines.push('ROM' + tag + ' : ' + romParts.join(' ') + (nrsTxt ? ('             ' + nrsTxt) : ''));
   else if(nrsTxt) lines.push(nrsTxt);
-  const tParts = def.tests.map(t=>examPairText(t.l, dd.tests, t.k, !!t.p)).filter(Boolean);
-  if(tParts.length) lines.push('Special test : ' + tParts.join(', '));
-  const mm = examMmtStr(reg, dd);
-  if(mm) lines.push('MMT : ' + mm);
+  const tParts = def.tests.map(t=>examCmpText(t.l, dd.tests, base && base.tests, t.k, !!t.p, false)).filter(Boolean);
+  if(tParts.length) lines.push('Special test' + (base && tParts.some(x=>x.includes('→')) ? tag : '') + ' : ' + tParts.join(', '));
+  const mm = examMmtStr(reg, dd, base);
+  if(mm) lines.push('MMT' + (mm.includes('→') ? tag : '') + ' : ' + mm);
   return lines;
 }
-function examMmtStr(reg, dd){
-  const mParts = EXAM_DEFS[reg].mmt.map(m=>examPairText(m.l, dd.mmt, m.k, true)).filter(Boolean);
-  if(dd.mmtWnl) return 'WNL' + (mParts.length ? ' (단, ' + mParts.join(', ') + ')' : '');
-  return mParts.join(', ');
+// 현재값이 있는 항목만. 앞값이 있으면 앞→현재(ROM은 같아도 표기, 특수검사·근력은 바뀐 경우만)
+function examCmpText(label, store, bstore, key, isPair, always){
+  const cur = examValStr(store, key, isPair);
+  if(cur==null) return null;
+  const bv = bstore ? examValStr(bstore, key, isPair) : null;
+  if(bv==null || (!always && bv===cur)) return label + ' ' + cur;
+  if(!isPair || (cur.indexOf('/')>=0 && bv.indexOf('/')>=0)) return label + ' ' + bv + '→' + cur;
+  // 한쪽만 입력된 경우: 측별로
+  const sides = [['.r','우'],['.l','좌']].filter(([sf])=>store[key+sf]!=null).map(([sf,nm])=>{
+    const b = bstore[key+sf], c = store[key+sf];
+    return nm + ' ' + ((b!=null && (always || String(b)!==String(c))) ? b + '→' : '') + c;
+  });
+  return label + ' ' + sides.join(' ');
+}
+function examMmtStr(reg, dd, base){
+  const items = EXAM_DEFS[reg].mmt;
+  if(!base){
+    const mParts = items.map(m=>examPairText(m.l, dd.mmt, m.k, true)).filter(Boolean);
+    if(dd.mmtWnl) return 'WNL' + (mParts.length ? ' (단, ' + mParts.join(', ') + ')' : '');
+    return mParts.join(', ');
+  }
+  // 앞 차트 대비: WNL은 나열 안 된 항목 = 5
+  const eff = (d, k)=> d.mmt[k]!=null ? String(d.mmt[k]) : (d.mmtWnl ? '5' : null);
+  const parts = [];
+  items.forEach(m=>{
+    const sides = ['.r','.l'].map(sf=>({c:eff(dd, m.k+sf), b:eff(base, m.k+sf), explicit: dd.mmt[m.k+sf]!=null}));
+    if(!sides.some(x=>x.c!=null)) return;
+    const changed = sides.some(x=>x.c!=null && x.b!=null && x.b!==x.c);
+    if(dd.mmtWnl && !changed && !sides.some(x=>x.explicit)) return;   // WNL에 묻히는 항목
+    const v = (x, k)=> x[k]==null ? '·' : x[k];
+    const cs = v(sides[0],'c') + '/' + v(sides[1],'c');
+    parts.push(m.l + ' ' + (changed ? v(sides[0],'b') + '/' + v(sides[1],'b') + '→' + cs : cs));   // ROM과 같은 형식: 5/5→4/5
+  });
+  if(dd.mmtWnl) return 'WNL' + (parts.length ? ' (단, ' + parts.join(', ') + ')' : '');
+  return parts.join(', ');
 }
 function buildRegionBlock(reg, dd, bases, extraLines, suffix){
-  const lines = examRegionLines(reg, dd);
+  const one = (bases && bases.length===1) ? bases[0] : null;
+  const lines = one ? examRegionLines(reg, dd, one.data, one.label) : examRegionLines(reg, dd);
   if(!lines.length) return '';
-  (bases || []).forEach(b=>{ const d = examDeltaLine(reg, dd, b.data, b.label); if(d) lines.push(d); });
+  if(!one) (bases || []).forEach(b=>{ const d = examDeltaLine(reg, dd, b.data, b.label); if(d) lines.push(d); });
   (extraLines || []).forEach(x=>{ if(x) lines.push(x); });
   return '<' + EXAM_DEFS[reg].head + '>' + (suffix ? ' ' + suffix : '') + '\n' + lines.join('\n');
 }
@@ -1260,7 +1298,8 @@ function parseExamChart(text){
   let reg = null, romCont = false, pendingReg = null;
   const norm = (v)=> v==='±' ? '+-' : v;
   String(text||'').split(/\r?\n/).forEach(raw=>{
-    const line = raw.trim();
+    // '30→35' 같은 앞값→현재값 표기는 마지막(현재) 값만 읽음
+    const line = raw.trim().replace(/[^\s,()]+(?:→[^\s,()]+)+/g, m=>m.split('→').pop());
     if(!line){ reg = null; romCont = false; return; }
     const hm = line.match(/^<([^>]+)>/);
     if(hm){
@@ -1299,7 +1338,7 @@ function parseExamChart(text){
           else if(m[1]==='우') dd.rom[r.k+'.r'] = Number(m[2]);
         });
       }
-    } else if(/^Special\s*test\b/i.test(line) || !/^(MMT|Neurologic|Motor|Sensory|\*|초진 대비|MRI 의뢰 시 대비|1차 재평가 대비)/i.test(line)){
+    } else if(/^Special\s*test\b/i.test(line) || !/^(MMT|Neurologic|Motor|Sensory|Referred\s*pain|\*|초진 대비|MRI 의뢰 시 대비|1차 재평가 대비)/i.test(line)){
       def.tests.forEach(t=>{
         if(t.deg){
           const m = line.match(new RegExp('(?<![A-Za-z])' + examEsc(t.l) + '\\s*:?\\s*(?:(우|좌)\\s*)?(\\d+)(?:\\s*/\\s*(\\d+))?','i'));
@@ -1317,7 +1356,7 @@ function parseExamChart(text){
         else if(m[1]==='우') dd.tests[t.k+'.r'] = norm(m[2]);
       });
     } else if(/^MMT\b/i.test(line)){
-      if(/^MMT\s*:\s*WNL/i.test(line)) dd.mmtWnl = true;
+      if(/^MMT[^:]*:\s*WNL/i.test(line)) dd.mmtWnl = true;
       def.mmt.forEach(mm=>{
         const m = line.match(new RegExp('(?<![A-Za-z])' + examEsc(mm.l) + '\\s*:?\\s*(?:(우|좌)\\s*)?([0-5][+-]?)(?:\\s*/\\s*([0-5][+-]?))?'));
         if(!m) return;
@@ -2923,14 +2962,40 @@ function renderManualComplexNew(container){
 
 // 3-N. MRI 검사의뢰(신규 방식): 선택식 이학적 검사 + 초진 차트 붙여넣기 증감
 const MRI_PART_REGION = {'L-spine':'lspine','C-spine':'cspine','Hip Joint':'hip','Elbow':'elbow','Shoulder':'shoulder','Wrist':'wrist','Knee':'knee','Ankle':'ankle'};
+/* C-spine MRI 의뢰 사유: 견갑부 연관통(방사통) 부위 → 의심 신경근 레벨 (Cloward 등, 개인차·문헌차 있음) */
+const MRI_CX_SX = [
+  {id:'sup', label:'견갑극 위쪽·견갑골 상부', lv:'C4-5/C5-6'},
+  {id:'med', label:'견갑골 내측연 중·하부(견갑간부)', lv:'C6-7'},
+  {id:'inf', label:'견갑골 하각 부근', lv:'C7-T1'},
+];
+const MRI_CX_Q = ['방사통','저림'];
+function mriCxSym(sx){
+  const locs = MRI_CX_SX.filter(x=>sx.locs.includes(x.id));
+  const q = MRI_CX_Q.filter(x=>sx.q.includes(x));
+  return (sx.side ? sx.side + ' ' : '') + locs.map(x=>x.label).join(', ') + ' ' + (q.length ? q.join('·') : '방사통');
+}
+function mriCxReason(reason, sx){
+  if(!sx || !sx.locs.length) return reason;
+  const locs = MRI_CX_SX.filter(x=>sx.locs.includes(x.id));
+  const sym = mriCxSym(sx);
+  const lv = locs.map(x=>x.lv).join('·');
+  return reason
+    .replace('경추통을 지속적으로 호소하여', '경추통 및 ' + sym + '을 지속적으로 호소하여')
+    .replace('경추부 신경학적 이상 유무', '경추부 신경학적 이상(' + lv + ' 신경근 병변 등) 유무');
+}
 function mriNewText(withDelta){
   const part = state.mriPart;
   if(!part) return '(좌측에서 부위를 선택해주세요)';
   const reg = MRI_PART_REGION[part], mn = state.mriNew;
   const dd = mn.d[reg] || examBlankData();
-  const reason = EXAM_PARTS[part].split('\n')[0];
+  let reason = EXAM_PARTS[part].split('\n')[0];
+  if(reg==='cspine') reason = mriCxReason(reason, mn.sx);
   const base = withDelta ? (parseExamChart(mn.paste)[reg] || null) : null;
-  const extra = ((reg==='cspine'||reg==='lspine') && mn.sensory.trim()) ? ['Sensory : ' + mn.sensory.trim()] : [];
+  const extra = [];
+  // 견갑부 연관통과 감각 소견을 한 줄로 묶어 기재(레벨은 사유 문장에만)
+  const rp = (reg==='cspine' && mn.sx && mn.sx.locs.length) ? mriCxSym(mn.sx) : '';
+  const sn = (reg==='cspine'||reg==='lspine') ? mn.sensory.trim() : '';
+  if(rp || sn) extra.push((rp ? 'Sensory / Referred pain : ' : 'Sensory : ') + [rp, sn].filter(Boolean).join(', '));
   const blk = buildRegionBlock(reg, dd, base ? [{data:base, label:'초진'}] : null, extra);
   return reason + '\n' + (blk || '(좌측에서 이학적 검사를 입력해주세요)');
 }
@@ -2941,7 +3006,7 @@ function renderMriNew(container){
   const input = el('div','input-panel');
   const titleRow = el('div'); titleRow.style.cssText = 'display:flex;align-items:flex-start;gap:8px;';
   const ttl = el('div','section-title','■ 부위 선택 (1개)'); ttl.style.flex = '1'; titleRow.appendChild(ttl);
-  const rst = examMiniBtn('전체 초기화', ()=>{ state.mriNew = { paste:'', sensory:'', d:{} }; renderMriNew(container); });
+  const rst = examMiniBtn('전체 초기화', ()=>{ state.mriNew = { paste:'', sensory:'', d:{}, sx:{ side:null, locs:[], q:[] } }; renderMriNew(container); });
   rst.style.cssText += 'background:#fdecea;color:#c0392b;border-color:#e6a8a1;flex-shrink:0;';
   titleRow.appendChild(rst); input.appendChild(titleRow);
   const grp = el('div','tag-group');
@@ -2988,6 +3053,21 @@ function renderMriNew(container){
     ctx.rebuild = ()=>{ paintBox(); refresh(); };
     paintBoxRef = paintBox;
     paintBox();
+    if(reg==='cspine'){
+      const sx = mn.sx || (mn.sx = { side:null, locs:[], q:[] });
+      input.appendChild(el('div','section-title','■ 견갑부 방사통 (선택 · MRI 의뢰 사유 문장과 Sensory / Referred pain 줄에 반영)'));
+      const rr = ()=>renderMriNew(container);
+      const g1 = el('div','tag-group');
+      ['우측','좌측','양측'].forEach(x=> g1.appendChild(tagBtn(x, sx.side===x, ()=>{ sx.side = (sx.side===x ? null : x); rr(); })));
+      input.appendChild(g1);
+      const g2 = el('div','tag-group');
+      MRI_CX_SX.forEach(x=> g2.appendChild(tagBtn(x.label + ' · ' + x.lv, sx.locs.includes(x.id), ()=>{ const i = sx.locs.indexOf(x.id); if(i>=0) sx.locs.splice(i,1); else sx.locs.push(x.id); rr(); })));
+      input.appendChild(g2);
+      const g3 = el('div','tag-group');
+      MRI_CX_Q.forEach(x=> g3.appendChild(tagBtn(x, sx.q.includes(x), ()=>{ const i = sx.q.indexOf(x); if(i>=0) sx.q.splice(i,1); else sx.q.push(x); rr(); })));
+      input.appendChild(g3);
+      input.appendChild(el('div','desc-line','* 부위를 고르면 사유 문장이 "경추통 및 ○○ 방사통을 지속적으로 호소하여 … 경추부 신경학적 이상(C6-7 신경근 병변 등) 유무 확인을 위한 …"으로 바뀝니다(양상 미선택 시 "방사통"). 레벨은 견갑부 연관통 위치 기준의 추정이며 개인차가 있습니다. 견갑배신경은 운동신경이라 감각 분포로 기재하지 않습니다. 차트에는 "Sensory / Referred pain : …" 한 줄(레벨 없이)로 기록되며, 아래 Sensory 칸에 쓴 내용은 같은 줄 뒤에 이어 붙습니다.'));
+    }
     if(reg==='cspine' || reg==='lspine'){
       input.appendChild(el('div','section-title','■ Sensory (선택 · 직접 입력)'));
       const si = document.createElement('input'); si.type = 'text'; si.placeholder = '예: 우둔부통증, 우하지후면저림';
