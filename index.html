@@ -218,13 +218,13 @@ const JABO_SIMPLE_BLOCK = `#1.필요시 단순추나
 - 경추 / 가동제한 / MB / 앙와위 경추 JS신연기법
 - 요추 / 신연제한 / TD / 복와위 요천관절 신연기법
 - 요추 / 단축 / ST / 요방형근, 기립근 굴곡-신연기법
-- 치료 직후 일시적 호전 : VAS 20% 호전. // ROM 굴곡 30% 호전. 신전 변화 없음 측굴 30% 호전. 회전 10% 호전.`;
+- 치료 직후 일시적 호전 : NRS 20% 호전. // ROM 굴곡 30% 호전. 신전 변화 없음 측굴 30% 호전. 회전 10% 호전.`;
 
 const JABO_COMPLEX_HEAD = `***영상검사상, 퇴행성추간판탈출/척추협착 소견 있음. 자동차 사고 이전, 관련 증상이 없는 상태로 일상생활에 문제가 없었으나 사고 직후 추간판탈출증/척추협착과 연관된 상기 주소증상이 발생하여, 복잡추나를 시행함.
 : 복잡 추나 해당하는 임상소견`;
 const JABO_COMPLEX_TAIL = `#1.필요시 복잡추나
 사각근 견갑거근 상부승모근 견갑하근 단축 - 근막이완 / 장요근 요방형근 중둔근 단축 - 근막이완
-우측 장골 후방회전 - 복와위 장골 교정기법/경추 요추 신연 제한 - 복와위 경추 신연기법. 복와위 요천관절 신연기법/요추 관절 비중립성 기능부전(L 5 ERSL ) - 측와위 요추 교정기법/경추 관절 비중립성 기능부전 (C ERSL )- 앙와위 경추 교정기법/치료 직후 일시적으로 경요추변위 15% 호전되어서 추가적인 자극을 시행하지 않음, VAS 20% 호전. // ROM 굴곡 15% 호전. 신전 변화 없음 측굴 15% 호전. 회전 10% 호전.(상기 수치는 치료 직후 일시적 호전 정도임)
+우측 장골 후방회전 - 복와위 장골 교정기법/경추 요추 신연 제한 - 복와위 경추 신연기법. 복와위 요천관절 신연기법/요추 관절 비중립성 기능부전(L 5 ERSL ) - 측와위 요추 교정기법/경추 관절 비중립성 기능부전 (C ERSL )- 앙와위 경추 교정기법/치료 직후 일시적으로 경요추변위 15% 호전되어서 추가적인 자극을 시행하지 않음, NRS 20% 호전. // ROM 굴곡 15% 호전. 신전 변화 없음 측굴 15% 호전. 회전 10% 호전.(상기 수치는 치료 직후 일시적 호전 정도임)
 기능부전은 재현될 수 있으므로 추후 반복적인 치료를 요함
 ***경추/요추 추간판탈출/협착증 있어 교통사고 통증회복 느릴거라 예상됨.`;
 /* 신규 방식: 최초 복잡추나 이후(재진)에는 이학적 소견을 빼고 영상 근거 문장 + 치료·호전양상만 남김 */
@@ -263,7 +263,7 @@ const COMPLEX_TEXT = `***영상검사상, 퇴행성추간판탈출/척추협착 
 -요추부 : SLR 60/60 Bragard+/+ / ROM 굴곡 45 통증 신전 10 측굴 20/20 회전 45/45
 #1.필요시 복잡추나
 사각근 견갑거근 상부승모근 견갑하근 단축 - 근막이완 / 장요근 요방형근 중둔근 단축 - 근막이완
-우측 장골 후방회전 - 복와위 장골 교정기법/경추 요추 신연 제한 - 복와위 경추 신연기법. 복와위 요천관절 신연기법/요추 관절 비중립성 기능부전(L 5 ERSL ) - 측와위 요추 교정기법/경추 관절 비중립성 기능부전 (C ERSL )- 앙와위 경추 교정기법/치료 직후 일시적으로 경요추변위 15% 호전되어서 추가적인 자극을 시행하지 않음, VAS 20% 호전. // ROM 굴곡 15% 호전. 신전 변화 없음 측굴 15% 호전. 회전 10% 호전.(상기 수치는 치료 직후 일시적 호전 정도임)
+우측 장골 후방회전 - 복와위 장골 교정기법/경추 요추 신연 제한 - 복와위 경추 신연기법. 복와위 요천관절 신연기법/요추 관절 비중립성 기능부전(L 5 ERSL ) - 측와위 요추 교정기법/경추 관절 비중립성 기능부전 (C ERSL )- 앙와위 경추 교정기법/치료 직후 일시적으로 경요추변위 15% 호전되어서 추가적인 자극을 시행하지 않음, NRS 20% 호전. // ROM 굴곡 15% 호전. 신전 변화 없음 측굴 15% 호전. 회전 10% 호전.(상기 수치는 치료 직후 일시적 호전 정도임)
 기능부전은 재현될 수 있으므로 추후 반복적인 치료를 요함
 ***경추/요추 추간판탈출/협착증 있어 교통사고 통증회복 느릴거라 예상됨.`;
 
@@ -271,11 +271,11 @@ const SIMPLE_TEXT = `#1.필요시 단순추나
 - 경추 / 가동제한 / MB / 앙와위 경추 JS신연기법
 - 요추 / 신연제한 / TD / 복와위 요천관절 신연기법
 - 요추 / 단축 / ST / 요방형근, 기립근 굴곡-신연기법
-- 치료 직후 일시적 호전 : VAS 20% 호전. // ROM 굴곡 30% 호전. 신전 변화 없음 측굴 30% 호전. 회전 10% 호전.`;
+- 치료 직후 일시적 호전 : NRS 20% 호전. // ROM 굴곡 30% 호전. 신전 변화 없음 측굴 30% 호전. 회전 10% 호전.`;
 
 const DOIN_TEXT = `#1.필요시 도인운동요법 : 경추, 골반, 룸바롤, 이완.
 도인운동요법은 생활지도, 관리와 재발 감소 재활 등 지속성이 요구되는 상황에 활용되며 염좌에 의한 통증이 만성화되어 정상적인 동작에 제한이 있고, 통증이 호전과 악화를 반복하고 있으므로 생활지도 관리 재활등 지속성이 요구되는 상황으로 판단되어 도인운동요법을 시행함
-치료 직후 일시적 호전 : VAS 20% 호전. // ROM 굴곡 30% 호전. 신전 변화 없음 측굴 30% 호전. 회전 10% 호전.`;
+치료 직후 일시적 호전 : NRS 20% 호전. // ROM 굴곡 30% 호전. 신전 변화 없음 측굴 30% 호전. 회전 10% 호전.`;
 
 const MYOTENDON_TEXT = `#1.필요시 근건이완수기요법 - 긴장된 근육과 건 부위에 이완을 유도하는 수기요법을 실시함.`;
 
@@ -535,7 +535,7 @@ Compression - Distraction -
 Valsalva - Spurling +-/+-
 Adson's -/- Swallowing -
 Motor/Sensory intact
-VAS 7
+NRS 7
 
 <L-Spine check>
 ROM
@@ -544,7 +544,7 @@ Lat. bending 20/20 Rotation 45/45
 Special test
 SLR 65/65
 Motor/Sensory intact
-VAS 7`;
+NRS 7`;
 
 const DISC_STENOSIS_TEXT = `S>
 #1.
@@ -583,7 +583,7 @@ Compression - Distraction -
 Valsalva - Spurling +-/+-
 Adson's -/- Swallowing -
 Motor/Sensory intact
-VAS 7
+NRS 7
 
 <L-Spine check>
 ROM
@@ -592,7 +592,7 @@ Lat. bending 45/45 Rotation 45/45
 Special test
 SLR 65/65
 Motor/Sensory intact
-VAS 7`;
+NRS 7`;
 
 const FLUID_DESC = {
   "백옥주사": "1. 백옥주사\n핵심 성분: 글루타치온 (Glutathione)\n효능 요약: 멜라닌 생성을 억제해 피부 톤을 맑게 개선(미백)하고 체내 활성산소를 제거합니다.",
@@ -835,6 +835,12 @@ const REFERENCE_NOTES = {
 /* 도구 자체의 기능/코드 변경 이력 (유의사항=임상·청구 정책 메모와는 별개). 최신순.
    과거 항목(2026-09-15 이전)은 GitHub 커밋 날짜 기준으로 소급 정리한 것으로, 세부 커밋 단위까지는 대략적으로 묶은 것임 */
 const RELEASE_NOTES = [
+  { d: "2026-12-01", items: [
+    "[개선] 신규 모드 8주 소견 [재평가 결과]: 통증 평가 조건·양상·제한 동작·신경학적 증상을 따로 나열하던 줄을 없애고, 부위별 수치 뒤에 한 문단으로 서술 — '치료 후 통증은 일부 호전되어 치료에 반응하고 있으나, 활동 시 뻐근하고 쑤시는 통증이 지속되고 움직일수록 악화되며, 장시간 서 있거나 걷는 등의 일상 동작에도 여전히 제한이 있음. 이는 교통사고 이후 이어져 온 증상 및 기능 저하로 판단되며, 아직 회복 과정에 있으므로 8주 경과 후에도 지속적인 치료 및 경과관찰이 필요할 것으로 사료됨.' 첫머리는 초진→2차 NRS 변화(호전/변화 없음/악화)에 따라 자동으로 바뀌고, 고르지 않은 항목은 빠집니다. 재평가 결과가 있으면 [장기치료가 필요한 사유] 끝의 '이에 8주 초과시에도…' 문장은 생략(결론 중복 방지).",
+    "[개선] 심사용 진단서: 추가 치료 기간 선택을 2~6주에서 2~8주로 확장.",
+    "[수정] 8주 소견·심사용 진단서의 'NRS 6로', 'NRS 3로' 같은 조사 오류를 'NRS 6으로', 'NRS 3으로'로 자동 교정(기존·신규 모드 공통).",
+    "[변경] 통증 척도 표기를 NRS로 통일: 추나·도인운동 블록의 'VAS 20% 호전', 의보 일반·디스크협착증 템플릿의 'VAS 7', 도수의뢰 안내·페인스크램블러 주의사항의 VAS 표기를 모두 NRS로 변경(기존·신규 모드 공통).",
+  ]},
   { d: "2026-11-30", items: [
     "[개선] 신규 모드 MRI 검사의뢰 입력 화면 정리: 방사통 부위 칩과 직접 입력칸을 'Sensory / Radiating pain (선택)' 한 메뉴로 합침(출력도 한 줄), 맨 아래의 낡은 안내('초진 대비 증감 줄이 추가됩니다' 등) 삭제, 초진 차트 붙여넣기 안내를 화살표 표기 기준으로 수정. 초진 값 미리 채움 안내의 '고치지 않은 항목은 변화 없음으로 기록' 문구를 '같은 값으로 기록(예: 30→30)'으로 수정(MRI 탭·재평가 팝업 공통). 직접 입력 내용은 경추·요추별로 따로 보관(부위를 바꿔도 다른 부위 내용이 섞이지 않음).",
     "[개선] 신규 모드 MRI 검사의뢰(C·L-spine): ① 사유 문장 기본 문구를 포괄 표현으로 변경 — 경추 '경추통 및 견갑/상지부 증상을', 요추 '요통 및 골반/하지부 증상을'(기존 모드는 그대로). ② 방사통 부위 선택 추가 — 경추 '견갑부 방사통'(견갑극 위쪽·견갑골 상부 C4-5/C5-6, 견갑골 내측연 중·하부 C6-7, 견갑골 하각 부근 C7-T1), 요추 '둔부·골반부 방사통'(둔부, 천장관절 부위, 서혜부, 대퇴 후면(무릎 위)), 측(우·좌·양측). 고르면 사유 문장이 '경추통 및 견갑/상지부 증상(양측 견갑골 내측연 중·하부(견갑간부) 방사통)을 … 경추부 신경학적 이상(C6-7 신경근 병변 등) 유무 …'처럼 구체화됩니다(요추는 레벨 표기 없음). ③ 차트 줄은 고른 부위와 직접 입력 내용을 'Sensory / Radiating pain : …' 한 줄로 기재. C-spine 사유 문장의 '및 및' 오타 수정(기존 모드에도 적용).",
@@ -1805,7 +1811,7 @@ function buildEightWeekCourse(ew){
   if(!nrs) return '';   // 현재 NRS 입력이 있어야만 경과 문장 생성 (사실 기재 원칙)
   const t = EIGHT_WEEK_COURSE_TYPES.find(x=>x.id===c.type);
   const typePhrase = t ? t.phrase : '통증이 지속되는 상태';
-  let s = '초진 시 NRS ' + ewInitNrs(ew) + '에서 치료에도 현재 NRS ' + nrs + '로 ' + typePhrase;
+  let s = '초진 시 NRS ' + ewInitNrs(ew) + '에서 치료에도 현재 NRS ' + nrs + roJosa(nrs) + ' ' + typePhrase;
   const rom = EIGHT_WEEK_ROM_OPTIONS.find(x=>x.id===c.rom);
   if(rom){
     const regs = eightWeekRegions(ew);
@@ -1834,6 +1840,14 @@ const EW2_NEURO = ['방사통·저림','감각저하','근력저하','없음'];
 const EW2_QUALITY = EW_QUALITY.filter(x=>x!=='방사통·저림');
 const EW_GOALS = ['통증 감소','기능 회복','일상·직무 복귀','재발 방지'];
 const EW_RECHECK = ['2주 후','4주 후'];
+// '로/으로' 조사: 숫자는 읽는 소리(영·삼·육·십 → 으로), 한글은 받침(ㄹ·없음 → 로)
+function roJosa(v){
+  const t = String(v).replace(/[)\s]+$/,''); const c = t.slice(-1);
+  if(/\d/.test(c)) return '036'.includes(c) ? '으로' : '로';
+  const k = c.charCodeAt(0) - 0xAC00;
+  if(k < 0 || k > 11171) return '로';
+  const jong = k % 28; return (jong===0 || jong===8) ? '로' : '으로';
+}
 function ewToday(){
   const d = new Date(), pad = n=>String(n).padStart(2,'0');
   return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
@@ -1854,7 +1868,7 @@ function buildEightWeekSummary(ew, hasMain){
   const limits = ord(EW_LIMITS, sm.limits).concat(sm.limitEtc.trim() ? [sm.limitEtc.trim()] : []);
   const nrs = (ew.course.nrs || '').trim();
   if(!hasMain && nrs && (sm.cond || sm.quality.length || limits.length)){
-    sents.push('초진 시 NRS ' + ewInitNrs(ew) + '에서 현재 NRS ' + nrs + '로 확인됨.');
+    sents.push('초진 시 NRS ' + ewInitNrs(ew) + '에서 현재 NRS ' + nrs + roJosa(nrs) + ' 확인됨.');
   }
   if(sm.cond) sents.push('통증은 ' + sm.cond + ' 기준으로 평가함.');
   if(sm.quality.length){
@@ -1924,7 +1938,8 @@ function buildEightWeekSentence(ew){
   sentence += clauses.join(', ') + '.';
   const course = isNewMode() ? ew2Course(ew) : buildEightWeekCourse(ew);
   if(course) sentence += ' ' + course;
-  sentence += ' 이에 8주 초과시에도 지속적인 치료가 필요할 것으로 사료됨.';
+  // 신규 모드: 재평가 결과가 있으면 결론(지속 치료 필요)은 재평가 결과 끝에 한 번만
+  if(!(isNewMode() && summaryText)) sentence += ' 이에 8주 초과시에도 지속적인 치료가 필요할 것으로 사료됨.';
   return '[장기치료가 필요한 사유]\n' + sentence + (mriLines ? '\n' + mriLines : '') + (summaryText ? '\n[재평가 결과]\n' + summaryText : '');
 }
 
@@ -2215,24 +2230,70 @@ function ew2Course(ew){
     if(i0 && c0){ init.push({reg, v:i0.v}); cur.push({reg, v:c0.v}); }
   });
   const fmt = (arr)=> arr.length===1 ? String(arr[0].v) : arr.map(x=>x.v + '(' + EXAM_DEFS[x.reg].label + ')').join('·');
-  if(init.length) return '초진 시 NRS ' + fmt(init) + '에서 치료에도 현재 NRS ' + fmt(cur) + '로 ' + (phrase || '통증이 지속되는 상태') + '임.';
+  if(init.length) return '초진 시 NRS ' + fmt(init) + '에서 치료에도 현재 NRS ' + fmt(cur) + roJosa(fmt(cur)) + ' ' + (phrase || '통증이 지속되는 상태') + '임.';
   if(phrase) return '치료에도 ' + phrase + '임.';
   return '';
 }
+/* 재평가 결과: 부위별 수치(객관) → 잔존 증상·기능 제한 → 사고 관련성 → 지속 치료 필요 (B안 논증형) */
+const EW2_PAIN_STEM = {'뻐근한 통증':['뻐근하고','뻐근한'], '쑤시는 통증':['쑤시고','쑤시는'], '당기는 통증':['당기고','당기는']};
+const EW2_LIMIT_VERB = {
+  '장시간 앉기':['오래 앉아 있거나','오래 앉아 있는'], '장시간 서기':['장시간 서 있거나','장시간 서 있는'], '보행':['걷거나','걷는'],
+  '허리 굽히기':['허리를 굽히거나','허리를 굽히는'], '목 돌리기':['목을 돌리거나','목을 돌리는'], '물건 들기':['물건을 들거나','물건을 드는'],
+  '상지 거상':['팔을 들어 올리거나','팔을 들어 올리는'], '수면 중 체위 변경':['잠자며 자세를 바꾸거나','잠자며 자세를 바꾸는'], '운전':['운전하거나','운전하는'],
+};
+// 초진 → 2차 NRS 방향(부위가 여럿이면 모두 같은 방향일 때만): 'better' | 'same' | 'worse' | null
+function ew2NrsDir(ew){
+  const dirs = ew2Regs(ew).map(reg=>{
+    const tl = ew2Timeline(ew, reg), last = tl.find(x=>x.label==='2차 재평가');
+    if(tl.length < 2 || !last) return null;
+    const d = last.v - tl[0].v;
+    return d < 0 ? 'better' : (d > 0 ? 'worse' : 'same');
+  }).filter(Boolean);
+  return dirs.length && dirs.every(d=>d===dirs[0]) ? dirs[0] : null;
+}
+function buildEw2Closing(ew){
+  const re = ew.re, regs = ew2Regs(ew), dir = ew2NrsDir(ew);
+  const q = EW2_QUALITY.filter(x=>(re.quality||[]).includes(x));
+  const kinds = q.filter(x=>EW2_PAIN_STEM[x]);
+  const neuro = EW2_NEURO.filter(x=>(re.neuro||[]).includes(x) && x!=='없음');
+  const limits = EW_LIMITS.filter(x=>re.limits.includes(x));
+  const etc = (re.limitEtc||'').trim();
+  const hasChips = !!(re.cond || q.length || neuro.length || limits.length || etc);
+  if(!hasChips && !dir) return '';
+  const cl = [];   // [중간형, 종결형]
+  const painAdj = kinds.length ? kinds.map((k,i)=> EW2_PAIN_STEM[k][i===kinds.length-1 ? 1 : 0]).join(' ') + ' 통증' : '통증';
+  const pain = (re.cond ? re.cond + ' ' : '') + painAdj + '이 지속';
+  cl.push([pain + '되고', pain + '됨']);
+  if(q.includes('움직일 때 악화')) cl.push(['움직일수록 악화되며', '움직일수록 악화됨']);
+  neuro.forEach(n=>{
+    if(n==='방사통·저림'){
+      const to = regs.includes('cspine') && regs.includes('lspine') ? '상·하지로 ' : (regs.includes('lspine') ? '하지로 ' : (regs.includes('cspine') ? '상지로 ' : ''));
+      cl.push([to + '뻗치는 방사통과 저림이 동반되며', to + '뻗치는 방사통과 저림이 동반됨']);
+    }
+    else if(n==='감각저하') cl.push(['감각저하가 확인되며', '감각저하가 확인됨']);
+    else if(n==='근력저하') cl.push(['근력 저하가 확인되며', '근력 저하가 확인됨']);
+  });
+  if(limits.length || etc){
+    let act = '';
+    if(limits.length) act = limits.map((x,i)=> EW2_LIMIT_VERB[x][i===limits.length-1 ? 1 : 0]).join(' ') + ' 등의 일상 동작' + (etc ? ' 및 ' + etc : '');
+    else act = etc + ' 등의 일상 동작';
+    cl.push([act + '에도 여전히 제한이 있으며', act + '에도 여전히 제한이 있음']);
+  }
+  let body = '';
+  cl.forEach((c,i)=>{
+    if(i===cl.length-1){ body += c[1]; return; }
+    body += c[0] + (c[0].endsWith('고') ? ' ' : ', ');
+  });
+  const lead = dir==='better' ? '치료 후 통증은 일부 호전되어 치료에 반응하고 있으나, '
+    : dir==='same' ? '꾸준한 치료에도 통증의 뚜렷한 호전 없이 '
+    : dir==='worse' ? '치료에도 불구하고 통증이 오히려 악화되어 ' : '';
+  const tail = dir==='better'
+    ? '아직 회복 과정에 있으므로 8주 경과 후에도 지속적인 치료 및 경과관찰이 필요할 것으로 사료됨.'
+    : '증상이 지속되고 있어 8주 경과 후에도 지속적인 치료 및 경과관찰이 필요할 것으로 사료됨.';
+  return lead + body + '. 이는 교통사고 이후 이어져 온 증상 및 기능 저하로 판단되며, ' + tail;
+}
 function buildEw2Summary(ew){
   const re = ew.re, lines = [];
-  if(re.neuro && re.neuro.length) lines.push('신경학적 증상: ' + EW2_NEURO.filter(x=>re.neuro.includes(x)).join(', ') + '.');
-  if(re.cond) lines.push('통증은 ' + re.cond + ' 기준으로 평가함.');
-  if(re.quality && re.quality.length){
-    const q = EW2_QUALITY.filter(x=>re.quality.includes(x));
-    const kinds = q.filter(x=>/통증$/.test(x));
-    const cl = [];
-    if(kinds.length) cl.push([kinds.join(', ') + '이 있고', kinds.join(', ') + '이 있음']);
-    if(q.includes('움직일 때 악화')) cl.push(['움직일 때 악화되며', '움직일 때 악화됨']);
-    lines.push('통증 양상: ' + cl.map((c,i)=> i===cl.length-1 ? c[1] : c[0]).join(' ') + '.');
-  }
-  const limits = EW_LIMITS.filter(x=>re.limits.includes(x)).concat(re.limitEtc.trim() ? [re.limitEtc.trim()] : []);
-  if(limits.length) lines.push('일상 동작 중 ' + limits.join(', ') + '에 제한이 있음.');
   EXAM_REGION_ORDER.forEach(reg=>{
     if(!ew2Regs(ew).includes(reg)) return;
     const dd = re.d[reg];
@@ -2251,7 +2312,8 @@ function buildEw2Summary(ew){
     if(mmt) parts.push('MMT' + leg(romPts) + ' ' + mmt);
     if(parts.length) lines.push('- ' + EXAM_DEFS[reg].label + ': ' + parts.join('. ') + '.');
   });
-  if(lines.length) lines.push('상기 재평가 소견은 교통사고 이후 지속되는 증상 및 기능 저하와 관련된 것으로 사료됨.');
+  const closing = buildEw2Closing(ew);
+  if(closing) lines.push(closing);
   return lines.join('\n');
 }
 // 2차 입력칸 미리 채움 기준: 1차 입력값 → 붙여넣은 1차 → MRI → 초진
@@ -2663,8 +2725,8 @@ function reviewCertTexts(st){
   if(hasNrs){
     const init = st.initNrs || 6;
     clauses.push(nrsNum < init
-      ? '초진 시 NRS ' + init + '에서 현재 NRS ' + nrsStr + '로 호전되었으나'
-      : '초진 시 NRS ' + init + ', 현재 NRS ' + nrsStr + '로 확인되며');
+      ? '초진 시 NRS ' + init + '에서 현재 NRS ' + nrsStr + roJosa(nrsStr) + ' 호전되었으나'
+      : '초진 시 NRS ' + init + ', 현재 NRS ' + nrsStr + roJosa(nrsStr) + ' 확인되며');
   }
   let residual = '';
   if(regions.length || types.length){
@@ -2805,7 +2867,7 @@ function renderReviewCertModal(){
     const wWrap = el('div'); wWrap.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
     wWrap.appendChild(labelSpan('추가 치료 기간'));
     const wg = el('div','tag-group');
-    [2,3,4,5,6].forEach(n=> wg.appendChild(tagBtn(n+'주', st.weeks===n, ()=>{ st.weeks = n; build(); })));
+    [2,3,4,5,6,7,8].forEach(n=> wg.appendChild(tagBtn(n+'주', st.weeks===n, ()=>{ st.weeks = n; build(); })));
     wWrap.appendChild(wg);
     opt.appendChild(wWrap);
     const eWrap = el('div'); eWrap.style.cssText = 'display:flex;align-items:center;gap:8px;';
@@ -3514,7 +3576,7 @@ function renderManualReferral(container, tabId, title, currentOpt, setOpt, templ
     input.appendChild(note);
   }
   const workflowNote = el('div','info-box');
-  workflowNote.innerHTML = 'ℹ️ 위 문구를 대괄호 안 내용까지 채워 복사해서 의뢰하면, 도수치료실에서 뒤쪽에 <b>\'VAS 15% 호전. // ROM 굴곡 15% 호전. 신전 10% 호전. 측굴 10% 호전. 회전 10% 호전.\'</b> 문구를 추가해서 차트를 완성합니다. (이 안내문은 참고용이며 실제 복사되는 차팅 텍스트에는 포함되지 않습니다.)';
+  workflowNote.innerHTML = 'ℹ️ 위 문구를 대괄호 안 내용까지 채워 복사해서 의뢰하면, 도수치료실에서 뒤쪽에 <b>\'NRS 15% 호전. // ROM 굴곡 15% 호전. 신전 10% 호전. 측굴 10% 호전. 회전 10% 호전.\'</b> 문구를 추가해서 차트를 완성합니다. (이 안내문은 참고용이며 실제 복사되는 차팅 텍스트에는 포함되지 않습니다.)';
   input.appendChild(workflowNote);
   grid.appendChild(input);
   grid.appendChild(outputPanel(tabId, title));
@@ -3541,7 +3603,7 @@ function renderPainScrambler(container){
   input.appendChild(el('div','desc-line','* 표의 행을 클릭하면 우측 예시 차팅 문구의 상병명·코드가 반영됩니다.'));
 
   const note = el('div','note-box');
-  note.innerHTML = '<b>차팅 시 주의사항</b><br>· S코드(염좌·타박상 등 급성 손상) 주상병 절대 금지 — 비급여 인정 기준(만성·난치성)과 불일치<br>· 초진 시 발병일을 "○개월 전"으로 명시해 3개월 이상 경과(만성) 입증<br>· 선행 치료(약물·물리치료·침/약침 등) 실패 이력을 구체적으로 기록 ("~치료 시행하였으나 VAS ○ 지속" 형식)<br>· NRS/VAS 점수를 치료 전·중·후 정기 기록<br>· 주상병(M/G코드) + 부상병 R52.1(만성 난치성) 또는 R52.2(기타 만성) 병기 권장';
+  note.innerHTML = '<b>차팅 시 주의사항</b><br>· S코드(염좌·타박상 등 급성 손상) 주상병 절대 금지 — 비급여 인정 기준(만성·난치성)과 불일치<br>· 초진 시 발병일을 "○개월 전"으로 명시해 3개월 이상 경과(만성) 입증<br>· 선행 치료(약물·물리치료·침/약침 등) 실패 이력을 구체적으로 기록 ("~치료 시행하였으나 NRS ○ 지속" 형식)<br>· NRS 점수를 치료 전·중·후 정기 기록<br>· 주상병(M/G코드) + 부상병 R52.1(만성 난치성) 또는 R52.2(기타 만성) 병기 권장';
   input.appendChild(note);
 
   input.appendChild(el('div','section-title','■ S코드(급성 손상) 아님 확인'));
