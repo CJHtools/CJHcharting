@@ -835,6 +835,9 @@ const REFERENCE_NOTES = {
 /* 도구 자체의 기능/코드 변경 이력 (유의사항=임상·청구 정책 메모와는 별개). 최신순.
    과거 항목(2026-09-15 이전)은 GitHub 커밋 날짜 기준으로 소급 정리한 것으로, 세부 커밋 단위까지는 대략적으로 묶은 것임 */
 const RELEASE_NOTES = [
+  { d: "2026-12-19", items: [
+    "[개선] 모든 복사 버튼: 아미스 붙여넣기용으로 복사 글을 자동 정리 — 줄바꿈을 윈도우식(CRLF)으로 통일, 보이지 않는 문자·특수 공백·줄 끝 공백 제거, 옛 한글 코드에 없는 기호(—, − 등)를 일반 문자로 변환. 판독문·앞 차트 붙여넣기로 들어온 글도 같이 정리됨. 화면에 보이는 글과 차팅 내용은 그대로(아미스 백스페이스 커서 튐 증상 예방 목적, 효과는 확인 중)",
+  ]},
   { d: "2026-12-17", items: [
     "[개선] 의보차팅 > 뇌진탕 체크: 복사 문구 맨 위에 제목 줄 'Commotio cerebri(뇌진탕) check'를 추가해 함께 복사되도록 변경.",
   ]},
@@ -1041,10 +1044,25 @@ function setOutput(tabId, text){
   if(ta) ta.value = text;
 }
 
+/* 아미스 등 윈도우 EMR에 붙여넣기 좋게 복사 텍스트 정리 (화면 표시는 그대로, 클립보드로 나가는 글만)
+   - 줄바꿈 CRLF 통일(CR 단독·LF 단독·유니코드 줄/문단 구분자 포함)
+   - 보이지 않는 문자 제거, 특수 공백→일반 공백, 제어문자 제거, 줄 끝 공백 제거
+   - 옛 한글 코드(CP949)에 없는 기호 → 비슷한 일반 문자 */
+function sanitizeForEMR(text){
+  let s = String(text == null ? '' : text);
+  s = s.replace(/\r\n|\r|\n|\u2028|\u2029/g, '\n');
+  s = s.replace(/[\u200B-\u200D\u2060\uFEFF\u00AD\uFE0E\uFE0F]/g, '');
+  s = s.replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, ' ');
+  s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+  s = s.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/[\u2022\u25AA\u25AB\u2027]/g, '·').replace(/[\u2713\u2714]/g, 'v');
+  s = s.replace(/[ \t]+$/gm, '');
+  return s.replace(/\n/g, '\r\n');
+}
+
 function copyText(tabId){
   const ta = document.getElementById('out-'+tabId);
   ta.select();
-  try{ navigator.clipboard.writeText(ta.value).then(showToast); } catch(e){ document.execCommand('copy'); showToast(); }
+  try{ navigator.clipboard.writeText(sanitizeForEMR(ta.value)).then(showToast); } catch(e){ document.execCommand('copy'); showToast(); }
 }
 
 function showToast(){ const t=document.getElementById('toast'); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
@@ -1741,7 +1759,7 @@ renderers.jabo = function(container){
   const opinionGrp = el('div','tag-group');
   const opinionText = "통증치료 위해 상기 변증으로 판단 후 상기 한약 처방 필요성 설명하고 환자 동의 후 처방함.";
   const opinionBtn = tagBtn('자보첩약의사소견 복사하기', false, ()=>{
-    try{ navigator.clipboard.writeText(opinionText).then(showToast); } catch(e){ showToast(); }
+    try{ navigator.clipboard.writeText(sanitizeForEMR(opinionText)).then(showToast); } catch(e){ showToast(); }
   }, 'big');
   opinionBtn.style.background = '#fdecea';
   opinionBtn.style.borderColor = '#c0392b';
@@ -2658,7 +2676,7 @@ function renderEightWeekModal(container){
   previewBtn.style.color = '#c0392b';
   previewBtn.onclick = ()=>{
     const ta = document.getElementById('out-eightWeek');
-    try{ navigator.clipboard.writeText(ta.value).then(showToast); } catch(e){ showToast(); }
+    try{ navigator.clipboard.writeText(sanitizeForEMR(ta.value)).then(showToast); } catch(e){ showToast(); }
     if(isNewMode()) return;   // 신규 모드: 복사해도 팝업·입력값 유지
     overlay.remove();
     state.eightWeek = eightWeekBlankState();
@@ -2756,6 +2774,7 @@ function reviewCertTexts(st){
   };
 }
 function reviewCertCopy(text, btn){
+  text = sanitizeForEMR(text);
   const done = ()=>{
     showToast();
     if(btn){
